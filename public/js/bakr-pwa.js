@@ -1,10 +1,10 @@
 /*
  * BAKR as an installable app (PWA). Loaded on every page by resources/views/partials/pwa-head.
  *  1. Registers the service worker (public/sw.js; URL from this script's data-sw).
- *  2. "Install app" buttons ([data-pwa-install], partials/pwa-install) stay hidden until the
- *     browser says BAKR can be installed (Chrome / Edge / Android: beforeinstallprompt).
- *     On iPhone / iPad Safari, which has no install prompt, the button shows how to
- *     "Add to Home Screen" instead. Inside the installed app the buttons never show.
+ *  2. "Install app" buttons ([data-pwa-install], partials/pwa-install) are always visible and always answer
+ *     a tap: the browser's install prompt when it offered one (Chrome / Edge / Android: beforeinstallprompt),
+ *     the "Add to Home Screen" steps on iPhone / iPad, otherwise a help line ([data-pwa-help]) saying why
+ *     and how (needs https, already installed, Firefox, Safari, browser menu). Not shown inside the installed app.
  */
 (function () {
     'use strict';
@@ -64,11 +64,35 @@
         buttons().forEach(function (btn) { btn.hidden = !on; });
     }
 
-    function iosHint(btn) {
-        var hint = btn.parentElement && btn.parentElement.querySelector('[data-pwa-ios-hint]');
+    var installed = false;
+
+    /** Opens / closes one of the hint lines under a button (iOS steps or the help text). */
+    function toggleHint(btn, selector, text) {
+        var hint = btn.parentElement && btn.parentElement.querySelector(selector);
         if (!hint) return;
+        if (text) hint.textContent = text;
         hint.hidden = !hint.hidden;
         btn.setAttribute('aria-expanded', String(!hint.hidden));
+    }
+
+    /** Why the browser offered no install prompt, and how to install BAKR here instead. */
+    function helpText() {
+        var ua = navigator.userAgent;
+        if (!window.isSecureContext) {
+            return 'Installing needs BAKR\'s secure address (https://). Open BAKR from its https link, then tap Install again.';
+        }
+        if (installed) {
+            return 'BAKR is already installed. Open it from your home screen or apps list.';
+        }
+        if (/firefox|fxios/i.test(ua)) {
+            return /android/i.test(ua)
+                ? 'In Firefox, open the menu (⋮) and tap Install or Add to Home screen.'
+                : 'Firefox on a computer cannot install apps. Open BAKR in Chrome or Edge to install it.';
+        }
+        if (/safari/i.test(ua) && !/chrome|crios|edg|android/i.test(ua)) {
+            return 'In Safari, choose File › Add to Dock.';
+        }
+        return 'If BAKR is already installed, open it from your apps. If not, open your browser menu (⋮) and choose Install BAKR or Add to Home screen.';
     }
 
     window.addEventListener('beforeinstallprompt', function (event) {
@@ -79,7 +103,7 @@
 
     window.addEventListener('appinstalled', function () {
         deferredPrompt = null;
-        show(false);
+        installed = true;
     });
 
     document.addEventListener('click', function (event) {
@@ -88,17 +112,16 @@
         event.preventDefault();
 
         if (deferredPrompt) {
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.finally(function () {
-                deferredPrompt = null;
-                show(false);
-            });
+            var prompt = deferredPrompt;
+            deferredPrompt = null; // a prompt can be shown only once
+            prompt.prompt();
+            prompt.userChoice.then(function (choice) {
+                if (choice && choice.outcome === 'accepted') installed = true;
+            }).catch(function () { /* nothing to do */ });
         } else if (isIos) {
-            iosHint(btn);
+            toggleHint(btn, '[data-pwa-ios-hint]');
+        } else {
+            toggleHint(btn, '[data-pwa-help]', helpText());
         }
-    });
-
-    document.addEventListener('DOMContentLoaded', function () {
-        if (isIos) show(true);
     });
 })();

@@ -2,7 +2,8 @@
    app start page (auth/app-start). Loaded on every page by partials/pwa-head. */
 
 [data-pwa-install][hidden],
-[data-pwa-ios-hint][hidden] { display: none !important; }
+[data-pwa-ios-hint][hidden],
+[data-pwa-help][hidden] { display: none !important; }
 
 .pwa-install { display: grid; gap: .4rem; min-width: 0; }
 

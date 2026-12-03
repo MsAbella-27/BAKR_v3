@@ -52,9 +52,10 @@
         <label for="email" class="form-label">Email</label>
         <div class="input-group">
             <span class="input-group-text"><i class="bi bi-envelope" aria-hidden="true"></i></span>
-            <input id="email" name="email" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required autocomplete="email">
+            <input id="email" name="email" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required autocomplete="email" aria-describedby="email-help">
         </div>
         @error('email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+        <div class="form-text" id="email-help"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Make sure your Gmail is correct, working, and one you can open.</div>
     </div>
     <div class="mb-3">
         <label for="password" class="form-label">Password</label>
