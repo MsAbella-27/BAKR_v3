@@ -23,7 +23,7 @@
 {{-- HERO: full-width photo, copy on the left, frosted-glass cards floating on the right. --}}
 <section class="bk-hero" aria-labelledby="heroTitle">
     <div class="bk-hero-bg" aria-hidden="true">
-        <img src="{{ asset('images/img/front_dnsc.png') }}" alt="">
+        <img src="{{ asset('images/img/dnsc_campus.jpg') }}" alt="">
     </div>
 
     <div class="container bk-hero-grid">
@@ -71,7 +71,7 @@
         <figcaption><span>Our community</span><strong>A campus to grow in</strong></figcaption>
       </figure>
       <figure class="bakr-gallery-card bakr-gallery-featured">
-        <img src="{{ asset ('images/img/front_dnsc.jpg')}}" alt="Davao del Norte State College campus" loading="lazy">
+        <img src="{{ asset ('images/img/graduates.jpg')}}" alt="Davao del Norte State College campus" loading="lazy">
         <figcaption><span>Made for DNSC students</span><strong>Find your next opportunity</strong></figcaption>
       </figure>
       <figure class="bakr-gallery-card bakr-gallery-mid bakr-gallery-right-mid">
