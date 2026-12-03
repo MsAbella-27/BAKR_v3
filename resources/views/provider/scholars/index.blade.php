@@ -121,8 +121,11 @@
                                     @endif
                                 </form>
                             @endunless
-                            <a class="dash-btn is-danger-soft is-sm" href="{{ route('provider.scholars.show', $sc->id) }}#confirm-terminate"
-                               data-terminate-url="{{ route('provider.scholars.status', $sc->id) }}" data-terminate-name="{{ $sc->displayName() }}" data-terminate-scholarship="{{ $sc->scholarship->shortName() }}"><i class="bi bi-x-circle" aria-hidden="true"></i>Terminate</a>
+                            {{-- Apart from the safe actions (owner, 2026-12-03), and it still asks in #confirm-terminate. --}}
+                            <div class="dash-danger-zone">
+                                <a class="dash-btn is-danger-soft is-sm" href="{{ route('provider.scholars.show', $sc->id) }}#confirm-terminate"
+                                   data-terminate-url="{{ route('provider.scholars.status', $sc->id) }}" data-terminate-name="{{ $sc->displayName() }}" data-terminate-scholarship="{{ $sc->scholarship->shortName() }}"><i class="bi bi-x-circle" aria-hidden="true"></i>Terminate</a>
+                            </div>
                         @endif
                     </div>
                 </td>

@@ -162,8 +162,13 @@ class AdminPortalTest extends TestCase
         $scholar = $this->account('sch@example.test', 'scholar');
         $this->actingAs($this->admin());
 
-        $this->get('/admin/accounts?role=scholar')->assertOk()->assertSee('sch@example.test')->assertSee('data-confirm=', false);
-        $this->get('/admin/accounts?role=scholar&q=nobody')->assertOk()->assertDontSee('sch@example.test');
+        // Deactivate asks in the red dialog (no browser confirm) and sits apart from the safe actions.
+        $this->get('/admin/accounts?role=scholar')->assertOk()->assertSee('sch@example.test')
+            ->assertSee('id="confirm-deactivate"', false)->assertSee('data-deactivate-name="Scholar Person"', false)
+            ->assertSee('class="dash-danger-zone"', false)->assertDontSee('data-confirm=', false)
+            ->assertDontSee('data-deactivate-check', false);   // the tick box is for provider accounts only
+        $this->get('/admin/accounts?role=scholar&q=nobody')->assertOk()->assertDontSee('sch@example.test')
+            ->assertDontSee('id="confirm-deactivate"', false);   // nothing to deactivate: no dialog
 
         $this->post("/admin/accounts/{$scholar->id}/reset-link")->assertSessionHas('sent', fn ($s) => $s['title'] === 'Reset link sent');
         Notification::assertSentTo($scholar, ResetPassword::class);
@@ -180,6 +185,24 @@ class AdminPortalTest extends TestCase
 
         $this->actingAs($this->admin())->patch("/admin/accounts/{$scholar->id}/status", ['status' => 'active']);
         $this->assertSame('active', $scholar->fresh()->status);
+    }
+
+    public function test_deactivating_a_provider_account_names_the_provider_and_needs_the_tick_box(): void
+    {
+        $provider = $this->account('prov@example.test', 'provider');
+        $provider->forceFill(['provider_key' => 'dost'])->save();
+        $this->actingAs($this->admin());
+
+        $this->get('/admin/accounts?role=provider')->assertOk()
+            ->assertSee('id="confirm-deactivate"', false)
+            ->assertSee('data-deactivate-org="'.config('providers.accounts.dost.name').'"', false)
+            ->assertSee('data-deactivate-check', false)
+            ->assertSee('I understand this locks the whole', false);
+
+        // A reactivate needs no confirmation and is not in the danger zone.
+        $provider->forceFill(['status' => 'inactive'])->save();
+        $this->get('/admin/accounts?role=provider&q=prov@example.test')->assertOk()
+            ->assertSee('Reactivate')->assertDontSee('class="dash-danger-zone"', false)->assertDontSee('id="confirm-deactivate"', false);
     }
 
     public function test_the_admin_cannot_manage_admin_accounts(): void

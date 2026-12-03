@@ -106,9 +106,14 @@
                     {!! $statusForm('inactive', 'Mark inactive', 'bi-pause-circle', 'is-sun') !!}
                 @endif
             @endif
-            <a class="dash-btn is-danger-soft is-sm" href="#confirm-terminate" data-open-dialog="confirm-terminate"><i class="bi bi-x-circle" aria-hidden="true"></i>Terminate scholarship</a>
         @endif
         <small>Only {{ $provider['name'] }} can change the status of its own scholars.</small>
+        @unless ($s->isTerminated())
+            {{-- Apart from the safe actions (owner, 2026-12-03), and it still asks in #confirm-terminate. --}}
+            <div class="dash-danger-zone">
+                <a class="dash-btn is-danger-soft is-sm" href="#confirm-terminate" data-open-dialog="confirm-terminate"><i class="bi bi-x-circle" aria-hidden="true"></i>Terminate scholarship</a>
+            </div>
+        @endunless
     </div>
 </section>
 

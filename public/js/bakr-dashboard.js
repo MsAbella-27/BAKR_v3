@@ -99,13 +99,6 @@ window.addEventListener('hashchange', openDialogFromHash);
   }, true);
 })();
 
-// <form data-confirm="Question?">: ask before a risky action (e.g. admin › Deactivate account).
-// Without JavaScript the form simply submits.
-document.addEventListener('submit', (e) => {
-  const form = e.target.closest('form[data-confirm]');
-  if (form && !window.confirm(form.dataset.confirm)) e.preventDefault();
-});
-
 /**
  * Table labels for phones. Narrow tables turn each row into a small block of "label  value" lines
  * (see the container query in bakr-dashboard.css). The label of a cell is its column header, copied here

@@ -528,3 +528,7 @@
 /* Error pages (errors/page, public/css/bakr-error-page.css, 2026-12-03): the red Sign out outline needs a lighter red. */
 :root[data-theme="dark"] .bk-errpage-btn.is-danger { border-color: #f0857c; color: #f0857c; }
 :root[data-theme="dark"] .bk-errpage-btn.is-danger:hover { background: #b42318; border-color: #b42318; color: #fff; }
+
+/* Admin › Accounts › Deactivate confirmation (2026-12-03) */
+:root[data-theme="dark"] .ac-confirm .ac-confirm-email { color: #eef3ee; }
+:root[data-theme="dark"] .ac-confirm .ac-confirm-check { background: #2a1715; border-color: #6b2c25; color: #e6e1d8; }

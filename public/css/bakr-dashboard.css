@@ -514,7 +514,16 @@ body.dash .dash-main,
 .dash .dash-empty i { display: block; font-size: 2rem; color: var(--dash-accent); margin-bottom: .5rem; }
 
 /* Two-column page layout */
-.dash .dash-split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--dash-gap); align-items: start; }
+.dash .dash-split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--dash-gap); align-items: stretch; }
+/* Even rows (owner, 2026-12-03): cards side by side always share one height (stretch above). On large screens a
+   row stops growing at --dash-card-cap: a read-only card with more than that scrolls inside instead of stretching
+   its neighbour into a tall empty box. Cards with input fields are never capped (no scrolling forms): they set
+   the row height themselves, because a scroll container's minimum height is 0 and a form's is its content. */
+@media (min-width: 1200px) {
+  .dash { --dash-card-cap: 36rem; }
+  .dash .dash-split { grid-auto-rows: fit-content(var(--dash-card-cap)); }
+  .dash .dash-split > .dash-card:not(:has(input:not([type="hidden"]), select, textarea)) { overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: thin; }
+}
 .dash .dash-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--dash-gap); }
 /* One card-title style for every portal, whether the heading is an h2 or an h3 */
 .dash .dash-card-title { font-size: var(--text-md); font-weight: 700; margin: 0 0 .9rem; display: flex; align-items: center; gap: .5rem; color: var(--dash-ink); }
@@ -816,7 +825,9 @@ body.dash .dash-side .dash-nav :is(a, button):not(.badge):is(.active, [aria-curr
 .dash .help-faq summary::after { content: "\f282"; font-family: "bootstrap-icons"; color: var(--dash-gold); transition: transform .2s ease; }
 .dash .help-faq details[open] summary::after { transform: rotate(180deg); }
 .dash .help-faq p { margin: 0; padding: 0 1rem .9rem; font-size: var(--text-sm); line-height: 1.6; color: var(--dash-ink-soft); }
-.dash .help-contact { position: sticky; top: 0; }
+/* Help: the message form follows you down the long About + FAQ column instead of stretching into a tall empty
+   card (the one exception to even rows, owner 2026-12-03). */
+.dash .help-contact { position: sticky; top: 0; align-self: start; }
 .dash .help-contact .dash-section-title { margin-bottom: .35rem; }
 .dash .dash-card > .dash-section-title + .about-bakr { margin-top: .9rem; }
 
@@ -1135,6 +1146,11 @@ body.is-nav-locked { overflow: hidden; }
 .dash .dash-btn.is-danger:focus-visible, .dash-dialog .dash-btn.is-danger:focus-visible { outline: 2px solid var(--dash-danger, #b42318); outline-offset: 2px; }
 .dash .dash-btn.is-danger-soft { background: #fde8e7; color: var(--dash-danger); border: 1px solid rgba(180, 35, 24, .28); box-shadow: none; }
 .dash .dash-btn.is-danger-soft:hover { background: var(--dash-danger); color: #fff; }
+/* Dangerous actions sit apart from the safe ones (owner, 2026-12-03): their own line under a dashed rule, so a
+   tap aimed at "Send reset link" or "View profile" never lands on Deactivate / Terminate. Wrap the red
+   button(s) in <div class="dash-danger-zone">; the real safeguard is still the red confirmation dialog. */
+.dash .dash-danger-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .5rem; padding-top: .6rem; border-top: 1px dashed var(--dash-line); }
+.dash .dash-danger-zone form { margin: 0; }
 /* In the green sidebar: red-tinted so it reads as "leave", solid red on hover */
 .dash .dash-side .dash-nav :is(a, button).is-danger { color: #ffc9c3 !important; }
 .dash .dash-side .dash-nav :is(a, button).is-danger:hover { background: var(--dash-danger) !important; color: #fff !important; }

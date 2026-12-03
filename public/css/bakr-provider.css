@@ -341,6 +341,12 @@
 .dash .sp-email-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--dash-line); }
 .dash .sp-email-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: var(--text-md); font-weight: 600; color: var(--dash-text-strong, var(--dash-ink)); }
 @media (max-width: 1199.98px) { .dash .sp-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Even rows on large screens (see .dash-split in bakr-dashboard.css): a long read-only card scrolls inside; a card being edited never does. */
+@media (min-width: 1200px) {
+  .dash .sp-grid { grid-auto-rows: fit-content(var(--dash-card-cap, 36rem)); }
+  .dash .sp-grid > .dash-card:not(.is-editing) { overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: thin; }
+}
+.dash .pv-standing-actions .dash-danger-zone { flex: 1 0 100%; margin-top: .25rem; }
 @media (max-width: 575.98px) {
   .dash .sp-id { align-items: flex-start; }
   .dash .sp-id-side { flex-basis: 100%; }
@@ -418,6 +424,7 @@
 .dash .pv-row-actions .dash-btn { width: 100%; justify-content: center; }
 .dash .pv-row-actions form { margin: 0; }
 .dash .pv-row-actions .dash-btn { white-space: nowrap; }
+.dash .pv-row-actions .dash-danger-zone { flex-direction: column; align-items: stretch; }   /* same width as the buttons above it */
 .dash .pv-list-hint { display: flex; gap: .45rem; align-items: baseline; margin: 0 0 .75rem; font-size: var(--text-caption); }
 
 /* "(optional)" next to a field label (name parts, 2026-11-23). */

@@ -94,25 +94,34 @@
                     @endif
                 </td>
                 <td><span class="dash-pill {{ $u->status === 'active' ? 'is-ok' : 'is-danger' }}">{{ $u->status === 'active' ? 'Active' : 'Deactivated' }}</span></td>
+                {{-- Safe actions first; Deactivate sits apart below a dashed rule (.dash-danger-zone) and asks in
+                     #confirm-deactivate first (public/js/bakr-admin-accounts.js). Without JavaScript the row's own
+                     form is sent, as before. --}}
                 <td>
-                    <div class="dash-inline-form">
+                    <div class="pv-row-actions">
                         @if ($u->status === 'active')
                             <form method="POST" action="{{ route('admin.accounts.reset', $u->id) }}" data-busy="Sending the reset link…" data-busy-sub="E-mailing {{ $u->email }}">
                                 @csrf
                                 <button type="submit" class="dash-btn is-soft is-sm"><i class="bi bi-envelope" aria-hidden="true"></i>Send reset link</button>
                             </form>
-                        @endif
-                        <form method="POST" action="{{ route('admin.accounts.status', $u->id) }}" @if ($u->status === 'active') data-confirm="Deactivate {{ $u->name }}? They will not be able to sign in until you reactivate the account." @endif>
-                            @csrf
-                            @method('PATCH')
-                            @if ($u->status === 'active')
-                                <input type="hidden" name="status" value="inactive">
-                                <button type="submit" class="dash-btn is-danger-soft is-sm"><i class="bi bi-person-slash" aria-hidden="true"></i>Deactivate</button>
-                            @else
+                            <div class="dash-danger-zone">
+                                <form method="POST" action="{{ route('admin.accounts.status', $u->id) }}"
+                                      data-deactivate-name="{{ $u->name }}" data-deactivate-email="{{ $u->email }}"
+                                      @if ($role === 'provider') data-deactivate-org="{{ config('providers.accounts.'.$u->provider_key.'.name', $u->provider_key) }}" @endif>
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="inactive">
+                                    <button type="submit" class="dash-btn is-danger-soft is-sm"><i class="bi bi-person-slash" aria-hidden="true"></i>Deactivate</button>
+                                </form>
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('admin.accounts.status', $u->id) }}">
+                                @csrf
+                                @method('PATCH')
                                 <input type="hidden" name="status" value="active">
                                 <button type="submit" class="dash-btn is-sm"><i class="bi bi-person-check" aria-hidden="true"></i>Reactivate</button>
-                            @endif
-                        </form>
+                            </form>
+                        @endif
                     </div>
                 </td>
             </tr>
@@ -123,6 +132,44 @@
     </table>
 </div>
 {{ $users->links('pagination::bootstrap-5') }}
+
+{{-- Deactivate: the same red confirmation as Terminate / Sign out (owner, 2026-12-03). Every row's Deactivate
+     fills in that account's name, e-mail (and provider) and form action. Cancel takes the focus, so Enter or a
+     double tap never deactivates; a provider account (a whole office's portal) also needs the tick box. --}}
+@if ($users->contains(fn ($u) => $u->status === 'active'))
+<dialog class="dash-dialog dash-confirm ac-confirm" id="confirm-deactivate" aria-labelledby="deactivate-title" aria-describedby="deactivate-text">
+    <form method="POST" action="" data-deactivate-form data-busy="Deactivating the account…" data-busy-sub="Signing them out of BAKR">
+        @csrf
+        @method('PATCH')
+        <input type="hidden" name="status" value="inactive">
+        <div class="dash-dialog-body">
+            <span class="dash-confirm-icon" aria-hidden="true"><i class="bi bi-person-slash"></i></span>
+            <h2 id="deactivate-title">Deactivate <span data-deactivate-who>this account</span>?</h2>
+            <p class="ac-confirm-email" data-deactivate-email></p>
+            <p id="deactivate-text">
+                @if ($role === 'provider')
+                    Nobody can sign in to the <strong data-deactivate-org>provider</strong> portal until you reactivate it, so no one can manage its scholars, maintaining documents or stipends.
+                @elseif ($role === 'scholar')
+                    They can't sign in to upload maintaining documents or see their stipends until you reactivate the account.
+                @else
+                    They can't sign in to see their matches until you reactivate the account.
+                @endif
+                Nothing is deleted, and anyone signed in with it is signed out now.
+            </p>
+            @if ($role === 'provider')
+                <label class="ac-confirm-check">
+                    <input type="checkbox" name="understood" value="1" required data-deactivate-check>
+                    <span>I understand this locks the whole <span data-deactivate-org>provider</span> portal.</span>
+                </label>
+            @endif
+        </div>
+        <div class="dash-dialog-foot">
+            <button type="button" class="dash-btn is-soft" data-close-dialog data-deactivate-cancel>Cancel</button>
+            <button type="submit" class="dash-btn is-danger" data-deactivate-go><i class="bi bi-person-slash" aria-hidden="true"></i>Deactivate</button>
+        </div>
+    </form>
+</dialog>
+@endif
 
 @push('scripts')
     <script src="{{ asset('js/bakr-admin-accounts.js') }}" defer></script>

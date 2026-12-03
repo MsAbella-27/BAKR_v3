@@ -221,3 +221,10 @@
 /* ---- Messages: reply by e-mail (.am-reply / .am-sent) moved to bakr-dashboard.css on 2026-11-20:
         the provider's Messages page and the scholar's correction requests use them too. ---- */
 
+
+/* ---- Accounts › Deactivate confirmation (#confirm-deactivate, owner 2026-12-03) ---- */
+.ac-confirm .ac-confirm-email { margin: -.15rem 0 .65rem; font-size: var(--text-caption); font-weight: 600; color: var(--dash-ink, #2b2925); overflow-wrap: anywhere; }
+.ac-confirm .ac-confirm-email:empty { display: none; }
+.ac-confirm .ac-confirm-check { display: flex; gap: .6rem; align-items: flex-start; margin: 1rem 0 .25rem; padding: .7rem .8rem; border: 1px solid rgba(180, 35, 24, .28); border-radius: 12px; background: #fdf3f2; text-align: left; font-size: var(--text-sm); color: var(--dash-ink, #2b2925); cursor: pointer; }
+.ac-confirm .ac-confirm-check input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--dash-danger, #b42318); cursor: pointer; }
+.ac-confirm .dash-btn[disabled] { opacity: .5; cursor: not-allowed; box-shadow: none; }
