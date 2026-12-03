@@ -524,6 +524,10 @@ body.dash .dash-main,
   .dash .dash-split { grid-auto-rows: fit-content(var(--dash-card-cap)); }
   .dash .dash-split > .dash-card:not(:has(input:not([type="hidden"]), select, textarea)) { overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: thin; }
 }
+/* ...but only when more cards follow below (owner, 2026-12-03): even rows exist so the next row starts on one
+   line. When the split is the LAST card row of the page (nothing card-like after it, e.g. provider Add scholars:
+   form + Import), each card keeps its own height instead of stretching into an empty box. */
+.dash .dash-split:not(:has(~ :is(.dash-card, .dash-split, .dash-stack, .sp-grid, section, article))) { align-items: start; }
 .dash .dash-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--dash-gap); }
 /* One card-title style for every portal, whether the heading is an h2 or an h3 */
 .dash .dash-card-title { font-size: var(--text-md); font-weight: 700; margin: 0 0 .9rem; display: flex; align-items: center; gap: .5rem; color: var(--dash-ink); }
