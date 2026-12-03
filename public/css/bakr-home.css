@@ -480,12 +480,13 @@
   color: #fff; background: var(--green-900);
 }
 .bk-hero-bg { position: absolute; inset: 0; z-index: -2; }
-.bk-hero-bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.bk-hero-bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .bk-hero::before {                       /* keeps the text readable while the photo stays visible */
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
-    linear-gradient(0deg, rgba(14, 44, 32, .32), transparent 30%),
-    linear-gradient(96deg, rgba(14, 44, 32, .62) 0%, rgba(14, 44, 32, .36) 42%, rgba(14, 44, 32, 0) 72%);
+    linear-gradient(180deg, rgba(14, 44, 32, .52) 0%, transparent 38%),
+    linear-gradient(0deg, rgba(14, 44, 32, .42), transparent 32%),
+    linear-gradient(96deg, rgba(14, 44, 32, .70) 0%, rgba(14, 44, 32, .42) 44%, rgba(14, 44, 32, .12) 72%);
 }
 .bk-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; }
 
@@ -512,7 +513,7 @@
 
 @media (max-width: 991.98px) {
   .bk-hero { min-height: 0; padding: calc(var(--nav-offset) + 20px) 0 52px; }
-  .bk-hero::before { background: linear-gradient(180deg, rgba(14, 44, 32, .62), rgba(14, 44, 32, .42) 55%, rgba(14, 44, 32, .66)); }
+  .bk-hero::before { background: linear-gradient(180deg, rgba(14, 44, 32, .68) 0%, rgba(14, 44, 32, .44) 50%, rgba(14, 44, 32, .70)); }
   .bk-hero-grid { grid-template-columns: 1fr; gap: 36px; }
 }
 @media (max-width: 575.98px) {

@@ -23,7 +23,7 @@
 {{-- HERO: full-width photo, copy on the left, frosted-glass cards floating on the right. --}}
 <section class="bk-hero" aria-labelledby="heroTitle">
     <div class="bk-hero-bg" aria-hidden="true">
-        <img src="{{ asset('images/img/dnsc_campus.jpg') }}" alt="">
+        <img src="{{ asset('images/img/front_dnsc.png') }}" alt="">
     </div>
 
     <div class="container bk-hero-grid">
