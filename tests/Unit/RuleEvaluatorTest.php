@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Matching\AnswerNormalizer;
+use App\Matching\AnswerSanitizer;
 use App\Matching\ApplicationSchema;
 use App\Matching\RuleEvaluator;
 use PHPUnit\Framework\TestCase;
@@ -199,6 +200,34 @@ class RuleEvaluatorTest extends TestCase
     public function test_missing_answers_mean_needs_info_not_failure(): void
     {
         $r = $this->run_all($this->base(['shs_gwa' => null]));
+        $this->assertSame('needs_info', $r['grabscholar']['status']);
+    }
+
+    /** 2026-12-03: a 2nd-year is never asked the Grade 12 grade, so no rule may ask them to answer it. */
+    public function test_grade_12_rules_do_not_apply_to_a_second_year_student(): void
+    {
+        $second = AnswerSanitizer::clean($this->base(['enrollment_status' => 'currently_enrolled', 'year_level' => '2', 'college_gwa' => '88', 'college_gwa_scale' => 'percent']));
+        $this->assertArrayNotHasKey('shs_gwa', $second);
+        $r = $this->run_all($second);
+        $result = fn (string $slug, string $key) => array_column($r[$slug]['checks'], 'result', 'key')[$key];
+
+        foreach ([['ched-cmsp', 'gwa'], ['grabscholar', 'gwa'], ['bfar-fsp', 'gwa'], ['bpmsp', 'merit'], ['ched-cmsp', 'ph_shs'], ['grabscholar', 'conduct']] as [$slug, $key]) {
+            $this->assertSame('na', $result($slug, $key), "$slug $key");
+        }
+        // Still not eligible because of the year level, never "needs info" about senior high school.
+        foreach (['ched-cmsp', 'grabscholar', 'bpmsp', 'bfar-fsp'] as $slug) {
+            $this->assertSame('not_eligible', $r[$slug]['status'], $slug);
+        }
+        // BFAR's component: the honors part does not apply, the other parts are still checked.
+        $this->assertSame('fail', $result('bfar-fsp', 'component'));
+        $fisher = $this->run_all(AnswerSanitizer::clean($this->base(['enrollment_status' => 'currently_enrolled', 'year_level' => '2', 'farm_fisher_family' => ['fishr']])));
+        $this->assertSame('pass', array_column($fisher['bfar-fsp']['checks'], 'result', 'key')['component']);
+    }
+
+    public function test_a_first_year_without_the_grade_12_grade_still_needs_info(): void
+    {
+        $r = $this->run_all($this->base(['enrollment_status' => 'currently_enrolled', 'year_level' => '1', 'shs_gwa' => null]));
+        $this->assertSame('needs_info', $r['ched-cmsp']['status']);
         $this->assertSame('needs_info', $r['grabscholar']['status']);
     }
 

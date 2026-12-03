@@ -260,6 +260,9 @@ final class ApplicationSchema
             } elseif (! empty($f['required_if'])) {
                 $field = array_key_first($f['required_if']);
                 $r[] = 'required_if:'.$field.','.implode(',', (array) $f['required_if'][$field]);
+                // Not asked of this student (e.g. the Grade 12 grade of a 2nd-year): an empty value is fine. Without
+                // 'nullable' an empty hidden field still failed 'numeric' / 'in' and blocked the form (2026-12-03).
+                $r[] = 'nullable';
             } else {
                 $r[] = 'nullable';
             }

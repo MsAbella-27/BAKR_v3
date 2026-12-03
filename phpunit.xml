@@ -19,6 +19,10 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- The live site caches its config (bootstrap/cache/config.php, Windows Apache + .env threading fix,
+             2026-12-03). Tests must NEVER load it: it holds the real MySQL settings and RefreshDatabase would wipe
+             the live database. This points them at a cache file that never exists, so phpunit.xml's values win. -->
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config-phpunit-never-cached.php" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

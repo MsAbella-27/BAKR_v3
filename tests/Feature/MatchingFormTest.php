@@ -79,6 +79,28 @@ class MatchingFormTest extends TestCase
         $this->assertStringNotContainsString('bi-stars', $html);
     }
 
+    /** 2026-12-03: hidden senior high school questions sent empty must not block a 2nd- to 4th-year student. */
+    public function test_a_second_year_is_not_asked_for_the_grade_12_grade_even_when_the_hidden_fields_are_sent_empty(): void
+    {
+        $empty = ['shs_gwa' => '', 'shs_country' => '', 'disciplinary' => '', 'shs_strand' => '', 'top_five' => '', 'dost_exam' => ''];
+        foreach (['2', '3', '4'] as $i => $year) {
+            $u = $this->student('Juana Dela Cruz', "juana$i@example.test");
+            $this->actingAs($u)->from('/student/application')
+                ->post('/student/application', $this->answers(['year_level' => $year, 'certify_name' => 'Juana Dela Cruz'] + $empty))
+                ->assertSessionHasNoErrors();
+            $this->assertArrayNotHasKey('shs_gwa', ScholarshipApplication::where('user_id', $u->id)->first()->answers);
+        }
+    }
+
+    public function test_a_first_year_must_still_give_the_grade_12_grade(): void
+    {
+        $this->actingAs($this->student())->from('/student/application')
+            ->post('/student/application', $this->answers(['year_level' => '1', 'shs_gwa' => '', 'shs_country' => 'ph', 'disciplinary' => 'no', 'certify_name' => 'Juana Dela Cruz']))
+            ->assertSessionHasErrors(['shs_gwa' => 'Please answer this question.']);
+
+        $this->assertSame(0, ScholarshipApplication::count());
+    }
+
     public function test_submitting_without_the_signature_is_refused(): void
     {
         $this->actingAs($this->student())->from('/student/application')

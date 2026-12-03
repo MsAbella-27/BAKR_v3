@@ -23,6 +23,9 @@ final class RuleEvaluator
 
     public const NOT_ELIGIBLE = 'not_eligible';
 
+    /** Facts that are a form question under another name (the GWA questions become percentages). */
+    private const FACT_QUESTIONS = ['shs_gwa_percent' => 'shs_gwa', 'college_gwa_percent' => 'college_gwa'];
+
     /**
      * @param  array<int,array>  $rules
      * @param  array<string,mixed>  $facts  from AnswerNormalizer::facts()
@@ -112,6 +115,12 @@ final class RuleEvaluator
         // Tick-box groups: an empty list is an answer ("none of these"), but null means the question was never
         // asked (e.g. a form saved before the question existed), which must be "unknown", never a fail.
         if ($missing && (! in_array($type, ['contains_any', 'contains_none'], true) || $v === null)) {
+            // A question the form never asks this student (e.g. the Grade 12 grade of a 2nd-year) is not
+            // "missing": the rule does not apply to them, so it never asks them to answer it (2026-12-03).
+            if (self::notAskedAtThisLevel($fact, $facts)) {
+                return $this->result('na', '');
+            }
+
             return $this->result('unknown', 'Answer this in your matching form so BAKR can check it.');
         }
 
@@ -189,7 +198,10 @@ final class RuleEvaluator
         return $this->result('unknown', 'This rule type is not supported.');
     }
 
-    /** An any_of rule passes when one of its sub-rules passes; it is unknown when a sub-rule has no answer yet, else it fails. */
+    /**
+     * An any_of rule passes when one of its sub-rules passes; it is unknown when a sub-rule has no answer yet, else it
+     * fails. A sub-rule that does not apply to the student (na) is left out; when none applies, the rule is na.
+     */
     private function anyOf(array $rule, array $facts): array
     {
         $details = [];
@@ -199,13 +211,34 @@ final class RuleEvaluator
             if ($r['result'] === 'pass') {
                 return $this->result('pass', $sub['label'].': yes.');
             }
+            if ($r['result'] === 'na') {
+                continue;
+            }
             if ($r['result'] === 'unknown') {
                 $sawUnknown = true;
             }
             $details[] = $sub['label'].': '.($r['result'] === 'unknown' ? 'no answer yet' : 'no').'.';
         }
+        if ($details === []) {
+            return $this->result('na', '');
+        }
 
         return $this->result($sawUnknown ? 'unknown' : 'fail', implode(' ', $details));
+    }
+
+    /**
+     * True when $fact comes from a question the form does not ask at this student's year level
+     * (ApplicationSchema 'when' = first_year | incoming | upper), e.g. the Grade 12 grade of a 2nd-year.
+     * Only the year-based conditions count, and only once the student's enrollment status is known.
+     */
+    private static function notAskedAtThisLevel(string $fact, array $facts): bool
+    {
+        if (empty($facts['enrollment_status'])) {
+            return false;
+        }
+        $when = ApplicationSchema::fields()[self::FACT_QUESTIONS[$fact] ?? $fact]['when'] ?? null;
+
+        return in_array($when, ['first_year', 'incoming', 'upper'], true) && ! ApplicationSchema::applies($when, $facts);
     }
 
     /** A confirm rule: the provider must confirm it, unless a published minimum (min_percent) can be checked. */
