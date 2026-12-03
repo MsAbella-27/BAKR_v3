@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="en">
+<head>
+<meta charset="utf-8">
+<title>BAKR Final Presentation: Script and Q&amp;A</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #1d1d1b; padding: 0; }
+  h1 { font-size: 20pt; margin: 0 0 4px; color: #14532d; }
+  h2 { font-size: 14pt; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #14532d; color: #14532d; }
+  h3 { font-size: 11.5pt; margin: 16px 0 4px; }
+  p { margin: 4px 0 8px; }
+  .meta { color: #555; font-size: 10pt; margin-bottom: 10px; }
+  .who { display: inline-block; font-size: 9pt; font-weight: 700; background: #14532d; color: #fff; padding: 1px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+  .time { font-weight: 600; color: #555; font-size: 10pt; }
+  .show { background: #f1efe7; border-left: 4px solid #c9a443; padding: 6px 10px; margin: 6px 0; font-size: 10pt; }
+  .say { border-left: 4px solid #14532d; padding: 2px 0 2px 12px; margin: 6px 0 10px; }
+  .say p { margin: 0 0 6px; }
+  .q { background: #eef5ef; padding: 6px 10px; font-weight: 600; margin: 12px 0 0; break-after: avoid; }
+  .a { padding: 4px 10px 6px; border-left: 3px solid #14532d; margin: 0 0 6px; }
+  .tip { background: #fff7e0; border: 1px solid #e6cf85; padding: 6px 10px; margin: 8px 0; font-size: 10pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; margin: 8px 0; }
+  th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #e5e2d6; }
+  ul { margin: 4px 0 8px 20px; padding: 0; }
+  .brk { page-break-before: always; }
+  .nobrk { page-break-inside: avoid; }
+  @media print { body { padding: 0; max-width: none; } }
+</style>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--></head>
+<body>
+
+<h1>BAKR Final Presentation</h1>
+<p class="meta">DNSC Scholarship Matching and Monitoring System &middot; IT Elect 3 Final Exam (Performance-Based), 1st Semester AY 2026-2027<br>
+Target: 10 minutes maximum &middot; Speakers: <strong>Rochelle</strong> (presenter), <strong>Karl</strong> (backend), <strong>Marielle</strong> (scholar and admin demos)</p>
+
+<h2>Before you present (checklist)</h2>
+<ul>
+  <li>&#9744; A student with saved answers, so results open at once. Use a short pre-filled form for the live part.</li>
+  <li>&#9744; The Excel import file with 3&ndash;5 scholars, using e-mail addresses you can open (each scholar is e-mailed a login).</li>
+  <li>&#9744; The semester document deadline already set on the provider (this opens the scholar's checklist).</li>
+  <li>&#9744; Provider that has Requirements and Disbursements (not DNSC). Mail tested; backup: "Resend login details".</li>
+  <li>&#9744; Tabs open: provider, scholar (private window), admin, phpMyAdmin (table list), VS Code (<em>RuleEvaluator</em>, <em>ScholarRoster</em>), <em>laravel.log</em>.</li>
+  <li>&#9744; A small PDF and a wrong-type file ready for the upload demo.</li>
+  <li>&#9744; Open the printable copy once and confirm the "Documents to prepare" checklist shows.</li>
+  <li>&#9744; Rehearse with a stopwatch. English only and presentable attire.</li>
+</ul>
+
+<h2>Timeline</h2>
+<table>
+<tr><th>Time</th><th>Segment</th><th>Speaker</th></tr>
+<tr><td>0:00&ndash;0:45</td><td>Introduction: problem, overview, purpose</td><td>Rochelle</td></tr>
+<tr><td>0:45&ndash;1:45</td><td>Student finds a scholarship and fills in the form</td><td>Rochelle</td></tr>
+<tr><td>1:45&ndash;2:30</td><td>Backend of matching</td><td>Karl</td></tr>
+<tr><td>2:30&ndash;3:30</td><td>Results modal, update, print / save as PDF</td><td>Rochelle</td></tr>
+<tr><td>3:30&ndash;4:30</td><td>Provider login and import</td><td>Rochelle, Karl</td></tr>
+<tr><td>4:30&ndash;5:40</td><td>Scholar login and upload</td><td>Marielle, Karl</td></tr>
+<tr><td>5:40&ndash;6:30</td><td>Provider verifies documents</td><td>Rochelle, Karl</td></tr>
+<tr><td>6:30&ndash;7:40</td><td>Provider disburses</td><td>Rochelle, Karl</td></tr>
+<tr><td>7:40&ndash;8:50</td><td>Admin analytics</td><td>Marielle, Karl</td></tr>
+<tr><td>8:50&ndash;9:45</td><td>Closing</td><td>Rochelle</td></tr>
+</table>
+
+<h2 class="brk">Part A: Script</h2>
+
+<h3>Introduction <span class="time">0:00&ndash;0:45</span><span class="who">Rochelle</span></h3>
+<div class="show"><strong>Show:</strong> title slide &rarr; problem and overview slide &rarr; Home page.</div>
+<div class="say">
+<p>"Good day, Ma'am and Sir. We are [Group name], and we present <strong>BAKR, the DNSC Scholarship Matching and Monitoring System</strong>.</p>
+<p><strong>The problem:</strong> scholarship requirements are scattered across providers, each with its own rules and documents. Students spend time reading them, apply to scholarships they cannot qualify for, and miss ones they could win.</p>
+<p><strong>The system:</strong> BAKR has two parts. The first <strong>matches</strong> a student to fourteen scholarships from a single form. The second <strong>monitors</strong> scholars after they are awarded: their documents, status and stipends, through role-based portals for providers, scholars and administrators.</p>
+<p><strong>The purpose:</strong> to give students a clear, trustworthy answer, and to give providers a controlled, auditable way to manage their scholars. We will now follow one student, and then one scholar, through the system."</p>
+</div>
+
+<h2>Part 1: Matching</h2>
+
+<div class="nobrk">
+<h3>Student finds a scholarship and fills the form <span class="time">0:45&ndash;1:45</span><span class="who">Rochelle</span></h3>
+<div class="show"><strong>Show:</strong> Find a Scholarship &rarr; the form (campus, then program list; income bracket; one "i" note) &rarr; privacy agreement &rarr; Submit. Use a short pre-filled form.</div>
+<div class="say">
+<p>"I am a student. I start with <strong>Find a Scholarship</strong> and complete the matching form. It asks only for information that a scholarship's published rules actually use. There are no essays and no street address.</p>
+<p>The form adapts to the student. When I choose a campus, only the programs that campus offers are listed. Questions that do not apply to my year level are not asked.</p>
+<p>Before submitting, I must agree to the Data Privacy policy. <strong>Create:</strong> I submit the form, and the system produces my matches. Karl will explain how."</p>
+</div>
+</div>
+
+<div class="nobrk">
+<h3>Backend of matching <span class="time">1:45&ndash;2:30</span><span class="who">Karl</span></h3>
+<div class="show"><strong>Show:</strong> <em>RuleEvaluator.php</em> (DocBlock visible) &rarr; the <em>scholarship_applications</em> table (encrypted <em>answers</em> column).</div>
+<div class="say">
+<p>"Thank you, Rochelle. The matching works in three layers.</p>
+<p><strong>First</strong>, the answers are validated by a single schema and stored <strong>encrypted</strong>, so even someone with database access cannot read them.</p>
+<p><strong>Second</strong>, a deterministic class, <em>RuleEvaluator</em>, compares the answers against each scholarship's published requirements, which are stored as structured rules. Each rule results in pass, fail, unknown or confirm. Where a provider publishes no number, we do not assume one.</p>
+<p><strong>Third</strong>, an AI model reviews a <strong>de-identified</strong> version of the profile and writes the explanation. The final status is the <strong>stricter</strong> of the two results, so the AI can lower a result but can never approve someone who fails a published requirement. If the AI is unavailable, the rule results still stand."</p>
+</div>
+</div>
+
+<div class="nobrk">
+<h3>Results modal, update, print or PDF <span class="time">2:30&ndash;3:30</span><span class="who">Rochelle</span></h3>
+<div class="show"><strong>Show:</strong> Results &rarr; open one match (explanation, strengths, concerns, reminders) &rarr; My profile &rarr; "Use these answers again" &rarr; Print / Save as PDF (page with "Documents to prepare").</div>
+<div class="say">
+<p>"These are the results, in plain words: Eligible, Nearly eligible, or Needs more information. Opening a match shows why: what I meet, what concerns remain, and what to prepare.</p>
+<p><strong>Update:</strong> if my situation changes, I can reuse my previous answers and change only what is different. The system keeps each version.</p>
+<p>BAKR also generates a <strong>printable copy</strong> with a <strong>checklist of the documents</strong> needed for my matched scholarships, and I can print it or save it as a PDF. We built this because many scholarships are applied for in person, so students need a document they can bring to the office, and it works offline."</p>
+</div>
+</div>
+
+<h2>Part 2: Monitoring</h2>
+
+<div class="nobrk">
+<h3>Provider login and import <span class="time">3:30&ndash;4:30</span><span class="who">Rochelle</span><span class="who">Karl</span></h3>
+<div class="show"><strong>Show:</strong> /providerLogin &rarr; Scholars &rarr; Add scholars &rarr; upload the Excel file &rarr; summary (added, skipped) &rarr; list. Karl: <em>ScholarRoster.php</em> and the <em>users</em> table (hashed password).</div>
+<div class="say">
+<p><strong>Rochelle:</strong> "Now the monitoring side. I sign in as a provider. Each provider sees only its own scholars. <strong>Create:</strong> I import our official scholar list from Excel. The system validates every row and reports how many were added and how many were skipped."</p>
+<p><strong>Karl:</strong> "Each row is validated before anything is saved: required fields, the mobile number format, the campus-to-program rule, and duplicates. The valid rows are saved in a <strong>database transaction</strong>, and each scholar receives an account with a random temporary password stored only as a <strong>bcrypt hash</strong>. The login e-mail is sent after the commit, so a failed save never sends credentials."</p>
+</div>
+</div>
+
+<div class="nobrk">
+<h3>Scholar logs in and uploads <span class="time">4:30&ndash;5:40</span><span class="who">Marielle</span><span class="who">Karl</span></h3>
+<div class="show"><strong>Show:</strong> private window &rarr; /scholarLogin &rarr; forced password change &rarr; Requirements &rarr; upload a <strong>wrong file type</strong> (the message) &rarr; upload the correct PDF &rarr; "Submitted". Shrink the browser for a few seconds.</div>
+<div class="say">
+<p><strong>Marielle:</strong> "I am one of the imported scholars. On my first sign-in, the system requires me to change the temporary password. <strong>Create:</strong> in Requirements, I upload my document. If I choose the wrong file type, the system tells me why. After I upload the correct file, my status becomes Submitted. The page also adapts to a phone-sized screen."</p>
+<p><strong>Karl:</strong> "The file is checked against that document's own rules for type and size, then stored on a <strong>private disk</strong> outside the public folder. The database keeps only the path and the status."</p>
+</div>
+</div>
+
+<div class="nobrk">
+<h3>Provider verifies <span class="time">5:40&ndash;6:30</span><span class="who">Rochelle</span><span class="who">Karl</span></h3>
+<div class="show"><strong>Show:</strong> provider tab &rarr; Requirements &rarr; file preview &rarr; Approve.</div>
+<div class="say">
+<p><strong>Rochelle:</strong> "As the provider, I preview the submitted document directly in the browser. <strong>Update:</strong> I approve it. If something were wrong, I would request a revision, and the scholar would be notified."</p>
+<p><strong>Karl:</strong> "Only the scholarship's own provider can review its files, and the system also sends the scholar an in-app and e-mail notification."</p>
+</div>
+</div>
+
+<div class="nobrk">
+<h3>Provider disburses <span class="time">6:30&ndash;7:40</span><span class="who">Rochelle</span><span class="who">Karl</span></h3>
+<div class="show"><strong>Show:</strong> Disbursements &rarr; the locked Release (with its reason) &rarr; the approved scholar &rarr; Release.</div>
+<div class="say">
+<p><strong>Rochelle:</strong> "For this scholar, Release is locked, and the system states why: a required document is not yet approved. For this scholar, all documents are approved, so I can release the stipend. <strong>Update:</strong> the record becomes Released."</p>
+<p><strong>Karl:</strong> "This is a business rule in the model, <em>releaseBlocker()</em>, checked on the server for every request, so editing the page cannot bypass it."</p>
+</div>
+</div>
+
+<div class="nobrk">
+<h3>Admin analytics <span class="time">7:40&ndash;8:50</span><span class="who">Marielle</span><span class="who">Karl</span></h3>
+<div class="show"><strong>Show:</strong> /adminLogin &rarr; Analytics (scholars chart, per-provider table) &rarr; phpMyAdmin table list &rarr; (3 seconds) <em>laravel.log</em>.</div>
+<div class="say">
+<p><strong>Marielle:</strong> "The administrator sees the system as totals: scholars by status, and for each provider, the documents approved and the stipends released with the peso total. <strong>Read:</strong> the scholar we just processed is already reflected here."</p>
+<p><strong>Karl:</strong> "These figures are live aggregate queries on the same MySQL tables, which number more than ten. Access is guarded by role middleware, and the administrator never sees passwords or matching answers. Failures such as mail or AI errors are written to the application log."</p>
+</div>
+</div>
+
+<div class="nobrk">
+<h3>Closing <span class="time">8:50&ndash;9:45</span><span class="who">Rochelle</span></h3>
+<div class="show"><strong>Show:</strong> summary slide: OOP structure &middot; Database interaction &middot; Performance and responsiveness &middot; Demonstration.</div>
+<div class="say">
+<p>"To summarize: a student was matched through a rule-based engine strengthened by a constrained AI, and a scholar then moved through monitoring, from import to verified documents to a controlled stipend release, with the administrator seeing the result in real time. The system is built with object-oriented classes, a normalized MySQL database, hashed credentials, role-based authorization and clear error handling, and it is verified by 338 automated tests. Thank you. We welcome your questions."</p>
+</div>
+</div>
+
+<div class="tip"><strong>Say CRUD aloud:</strong> Create = register, form, import, upload &middot; Read = results, lists, analytics &middot; Update = edit a card, approve, release &middot; Delete = terminate / deactivate are status changes; the only hard delete is cancelling a pending e-mail change.<br>
+<strong>If you run over, cut:</strong> the "wrong file type" example, then "needs revision", then the second locked-release example.</div>
+
+<h2 class="brk">Part B: Questions and Answers</h2>
+<p class="meta">Answer in two sentences first, then add detail only if asked. If you do not know, say where in the code it is and who can show it. Karl hands simple questions to Rochelle.</p>
+
+<h3>Priority 1: Matching flow</h3>
+
+<div class="nobrk"><p class="q">1. How does the matching actually work?</p>
+<p class="a">"It's hybrid. A rule engine compares the student's answers with each scholarship's published requirements and gives pass, fail, unknown or confirm for every rule. One failed required rule means Not eligible. Then an AI reviews a de-identified version of the profile and adds an explanation. The final result is the stricter of the two."</p></div>
+
+<div class="nobrk"><p class="q">2. Why use AI at all if the rules already decide?</p>
+<p class="a">"Rules handle numbers well, such as income caps and grade limits, but providers also publish requirements in plain language. The AI reads the whole profile against those requirements, flags concerns, and explains the result in words a student understands. It adds depth, but it cannot grant anything."</p></div>
+
+<div class="nobrk"><p class="q">3. What if the AI makes a mistake or says "eligible" for someone who isn't?</p>
+<p class="a">"It can't pass a student who fails a published rule, because the system always takes the stricter result. Its reply is also validated against a fixed format, and an invalid reply is discarded, so the rule result remains."</p></div>
+
+<div class="nobrk"><p class="q">4. What if the AI service is down?</p>
+<p class="a">"The rule results are saved first and are shown immediately. The AI status is tracked as pending, done, failed or off. A failure only means the AI explanation is missing, and a retry is available. The system's correctness never depends on the AI."</p></div>
+
+<div class="nobrk"><p class="q">5. How do you protect the student's data when you use AI?</p>
+<p class="a">"Only a de-identified profile is sent: no name, e-mail, phone, address or exact birth date. Free-text fields are scrubbed of e-mails, phone numbers and names. Students also give consent on the privacy agreement. Because we use a free tier of the AI service, we recommend the paid tier for production."</p></div>
+
+<div class="nobrk"><p class="q">6. How did you get the scholarship rules? Are they accurate?</p>
+<p class="a">"From each provider's official publications. Every rule has a recorded source. Where a provider publishes no number, we use a confirmation step instead of inventing a threshold. Providers can also edit their own scholarship information, and every edit is logged and triggers a re-match."</p></div>
+
+<div class="nobrk"><p class="q">7. Why are the results words instead of percentages?</p>
+<p class="a">"A percentage suggests a precision we don't have, and could mislead a student into thinking they have a 60 percent chance. Words describe what they should actually do next."</p></div>
+
+<div class="nobrk"><p class="q">8. What happens when a provider changes a requirement?</p>
+<p class="a">"The provider's edit is stored with a before-and-after record, and the system re-runs the matching for all current applications, so students' results stay current."</p></div>
+
+<h3>Priority 2: Database</h3>
+
+<div class="nobrk"><p class="q">9. How many tables do you have, and how are they organized?</p>
+<p class="a">"More than the required ten, in MySQL on XAMPP. The main groups are users with roles, scholarships and their rules, student applications and matches, scholars with requirements and stipend disbursements, and supporting tables for deadlines, notifications and messages. They're linked by foreign keys, for example a match belongs to an application and a scholarship."</p></div>
+
+<div class="nobrk"><p class="q">10. How do you prevent SQL injection?</p>
+<p class="a">"All queries go through Laravel's query builder, which binds parameters. The few raw expressions we use take their values as bound parameters, and the others contain no user input."</p></div>
+
+<div class="nobrk"><p class="q">11. How are passwords stored?</p>
+<p class="a">"As bcrypt hashes with 12 rounds, using Laravel's Hash. They are never stored readable or shown to the provider. Temporary passwords are random, and changing a password ends the account's other sessions."</p></div>
+
+<div class="nobrk"><p class="q">12. Why are the student's answers encrypted?</p>
+<p class="a">"They contain personal and financial information. Encryption protects them even if the database were read directly. The key is the application key, so it must never be changed on an existing database."</p></div>
+
+<div class="nobrk"><p class="q">13. Is the data normalized? Why store rules as JSON?</p>
+<p class="a">"Entities such as users, scholars, applications, matches and disbursements are separate tables with relationships. Rules and document lists are stored as JSON because each scholarship has a different number and shape of rules, and they are always read as a unit, so a separate table per rule would add complexity without benefit."</p></div>
+
+<div class="nobrk"><p class="q">14. How do you handle versions of a student's answers?</p>
+<p class="a">"Each submission is saved as a new version only if the answers actually changed, and exactly one is marked current. The student can view older versions and reuse them."</p></div>
+
+<div class="nobrk"><p class="q">15. Which CRUD operations does the system do?</p>
+<p class="a">"Create: registration, the matching form, the import, uploads. Read: results, lists, analytics. Update: editing a profile card, approving documents, releasing stipends. For delete, we use status changes, such as terminate or deactivate, to keep the audit history. The only hard delete is cancelling a pending e-mail change."</p></div>
+
+<div class="nobrk"><p class="q">16. What advanced SQL do you use?</p>
+<p class="a">"Joins across scholars, requirements and disbursements, grouped aggregates with COUNT and SUM for the analytics, and conditional ordering with CASE. Transactions protect multi-row writes such as the import."</p></div>
+
+<div class="nobrk"><p class="q">17. What if the database is unavailable?</p>
+<p class="a">"A global handler catches the connection failure and shows a standalone 'Server error' page with a Try again button. It exposes no technical details to the user."</p></div>
+
+<h3>Priority 3: General and security</h3>
+
+<div class="nobrk"><p class="q">18. How do you make sure a provider can't see another provider's scholars?</p>
+<p class="a">"Every provider query goes through one class, ProviderScope, which limits the data to the signed-in provider's own scholarships. An ID from another provider returns a 404."</p></div>
+
+<div class="nobrk"><p class="q">19. Why are the student and scholar accounts separate?</p>
+<p class="a">"They have different purposes and different data. Students use the matching form. Scholars are created by their provider for monitoring. Each login refuses the other's credentials, and the role is set by the server, never from the form."</p></div>
+
+<div class="nobrk"><p class="q">20. How did you test it?</p>
+<p class="a">"We have 338 automated tests with over 3,000 assertions, covering matching, the roles, imports, uploads and releases. All of them pass."</p></div>
+
+<div class="nobrk"><p class="q">21. What are the limitations of your system? (Be honest; panels reward this.)</p>
+<p class="a">"The scholarship rules depend on providers' published information, which can change, so each scholarship has a verification date and an admin flag when it needs checking. The AI free tier isn't suitable for production with real student data. And logging can be expanded for audit purposes."</p></div>
+
+<div class="nobrk"><p class="q">22. Who built what? (Marielle: fill in honestly what you did.)</p>
+<p class="a">"We built the system together. Rochelle led the design and the student side, Karl built the matching and backend, and I [Marielle: say what you actually did, e.g. the scholar and admin screens and testing]. We can each explain how our parts work."</p></div>
+
+<h3>Marielle's quick card</h3>
+<ul>
+  <li>Scholars log in with a temporary password and must change it.</li>
+  <li>Uploads &rarr; the provider approves &rarr; the status updates.</li>
+  <li>Corrections go to the provider, not the admin.</li>
+  <li>The admin sees totals only, never passwords or matching answers.</li>
+  <li>A terminated scholar cannot upload or be paid.</li>
+  <li>338 automated tests, all passing.</li>
+  <li>For anything deeper: "Karl can explain that in more detail."</li>
+</ul>
+
+</body>
+</html>
