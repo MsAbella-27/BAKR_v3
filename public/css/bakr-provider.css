@@ -89,7 +89,7 @@
 .dash .pv-acc-bar { width: 96px; flex: none; }
 .dash .pv-acc-chev { flex: none; color: var(--dash-ink-soft); font-size: var(--text-sm); transition: transform .18s ease-out; }
 .dash .pv-acc[open] .pv-acc-chev { transform: rotate(180deg); }
-.dash .pv-acc-body { padding: .75rem .85rem .85rem; display: grid; gap: .65rem; }
+.dash .pv-acc-body { padding: .75rem .85rem .85rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
 .dash .pv-acc-link { justify-self: start; font-size: var(--text-caption); font-weight: 600; color: var(--dash-accent); text-decoration: none; display: inline-flex; align-items: center; gap: .3rem; }
 .dash .pv-acc-link:hover { text-decoration: underline; }
 @media (max-width: 767.98px) {

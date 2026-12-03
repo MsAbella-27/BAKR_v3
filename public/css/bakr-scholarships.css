@@ -123,8 +123,9 @@
     width: 1px;
     background: rgba(251, 247, 238, 0.16);
   }
-  .sector-tabs { flex: 1 1 auto; flex-wrap: nowrap; align-items: stretch; gap: .75rem; min-width: 0; }
-  .sector-tabs .nav-link { flex: 1 1 0; width: auto; min-height: 72px; }
+  /* One row when the tabs fit; inside a portal (sidebar beside it) they wrap instead of squeezing their labels (2026-12-03). */
+  .sector-tabs { flex: 1 1 auto; flex-wrap: wrap; align-items: stretch; gap: .75rem; min-width: 0; }
+  .sector-tabs .nav-link { flex: 1 1 190px; width: auto; min-height: 72px; }
 }
 @media (max-width: 575.98px) {
   .sector-tabs { display: grid; grid-template-columns: 1fr; }
