@@ -9,6 +9,7 @@ use App\Services\Provider\RequirementChecklist;
 use App\Services\Provider\ScholarAccounts;
 use App\Services\Provider\ScholarEmailChange;
 use App\Services\Provider\ScholarRoster;
+use App\Services\Provider\ScholarshipCombinations;
 use App\Services\ScholarNotifier;
 use App\Support\AcademicTerm;
 use App\Support\PersonName;
@@ -158,6 +159,12 @@ class ProviderScholarController extends ProviderController
                 return back()->withInput()->withErrors(['scholar_code' => $codeError]);
             }
             $data['student_number'] = trim(preg_replace('/\s+/u', ' ', $data['student_number']));
+            // A NEW student number that belongs to someone holding a scholarship that cannot be combined with this one
+            // (owner, 2026-12-03). An unchanged number is never re-checked, so older rows can still be saved.
+            if ($s->status !== 'terminated' && mb_strtolower($data['student_number']) !== mb_strtolower(trim((string) $s->student_number))
+                && ($held = ScholarshipCombinations::conflict($s->scholarship, null, [], $data['student_number'], $s->id))) {
+                return back()->withInput()->withErrors(['student_number' => ScholarshipCombinations::message($s->displayName(), $s->scholarship, $held)]);
+            }
             $data['program'] = ProgramCatalog::canonicalName($data['program']) ?? $data['program'];
             $data['campus'] = ProgramCatalog::canonicalCampus($data['campus']) ?? $data['campus'];
             // The campus and program must go together (a program the campus does not offer is refused).
@@ -303,6 +310,10 @@ class ProviderScholarController extends ProviderController
 
         if ($data['status'] === $s->status) {
             return back();
+        }
+        // Reinstating gives the scholarship back: refused while they hold one it cannot be combined with (owner, 2026-12-03).
+        if ($s->status === 'terminated' && ($held = ScholarshipCombinations::conflictForScholar($s))) {
+            return back()->withErrors(['status' => ScholarshipCombinations::message($s->displayName(), $s->scholarship, $held)]);
         }
         $s->update(['status' => $data['status']]);
         ScholarNotifier::statusChanged($s->loadMissing('scholarship'), $data['status']);   // in-portal note + e-mail (2026-11-21)

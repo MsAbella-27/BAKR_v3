@@ -7,7 +7,9 @@ use App\Models\Scholar;
 use App\Services\Provider\ProviderScope;
 use App\Services\Provider\ScholarAccounts;
 use App\Services\Provider\ScholarRoster;
+use App\Services\Provider\ScholarshipCombinations;
 use App\Support\AcademicTerm;
+use App\Support\PersonName;
 use App\Support\Spreadsheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,6 +76,12 @@ class ProviderScholarRosterController extends ProviderController
         // The Scholar ID is not used by another scholar of this scholarship.
         if ($codeError = ScholarRoster::scholarCodeError($scholarship, $data['scholar_code'])) {
             return back()->withInput()->withErrors(['scholar_code' => $codeError]);
+        }
+        // The same person may not already hold a scholarship that cannot be combined with this one (owner, 2026-12-03).
+        if ($held = ScholarshipCombinations::conflict($scholarship, null, [$data['email']], $data['student_number'])) {
+            return back()->withInput()->withErrors([
+                'student_number' => ScholarshipCombinations::message(PersonName::parts($data)['full'], $scholarship, $held),
+            ]);
         }
 
         $result = $roster->add($scholarship, $data, $grantKey, $scope->has('disbursements'), $request->user());

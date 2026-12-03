@@ -47,9 +47,9 @@ class ScholarAccountTest extends TestCase
         return User::where('email', "{$key}@provider.test")->firstOrFail();
     }
 
-    private function addMaria(array $over = []): TestResponse
+    private function addMaria(array $over = [], string $provider = 'ched'): TestResponse
     {
-        return $this->actingAs($this->provider())->post('/provider/scholars', $over + [
+        return $this->actingAs($this->provider($provider))->post('/provider/scholars', $over + [
             'scholarship_id' => Scholarship::where('slug', 'ched-tdp')->value('id'),
             'scholar_code' => 'SCID-2026-0001', 'first_name' => 'Maria', 'last_name' => 'Santos', 'student_number' => '2023-0001', 'email' => 'Maria@Example.test',
             'campus' => 'Main (Panabo Campus)', 'program' => 'BS Information Technology', 'year_level' => '2',
@@ -158,7 +158,8 @@ class ScholarAccountTest extends TestCase
 
     public function test_an_existing_scholar_account_gets_the_extra_scholarship(): void
     {
-        $this->addMaria();
+        // CLFI first (Cebuana), then BPMSP: one of the few pairs the official rules allow (ScholarshipCombinations).
+        $this->addMaria(['scholarship_id' => Scholarship::where('slug', 'cebuana-clfi')->value('id')], 'cebuana')->assertSessionHasNoErrors();
         $user = User::where('email', 'maria@example.test')->firstOrFail();
 
         $this->addMaria(['scholarship_id' => Scholarship::where('slug', 'bpmsp')->value('id')])

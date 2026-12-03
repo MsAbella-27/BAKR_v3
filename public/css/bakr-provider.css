@@ -315,7 +315,8 @@
 .dash .sp-id-side small { font-size: var(--text-caption); color: var(--dash-ink-soft); }
 .dash .sp-id-label { font-size: var(--text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dash-ink-faint); }
 .dash .sp-standing { margin-bottom: var(--dash-gap); }
-.dash .sp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dash-gap); align-items: start; margin-bottom: var(--dash-gap); }
+/* Cards side by side share one height per row (no ragged gaps); one column under 1200px. */
+.dash .sp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dash-gap); align-items: stretch; margin-bottom: var(--dash-gap); }
 .dash .sp-grid > * { min-width: 0; }
 .dash .sp-grid > :only-child { grid-column: 1 / -1; }
 .dash .sp-card { scroll-margin-top: 90px; }

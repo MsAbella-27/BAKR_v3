@@ -38,7 +38,8 @@ use Illuminate\Validation\Rule;
  * The provider can still change status, grant type and stipend later on the scholar's profile.
  *
  * A row is a duplicate when the scholarship already has a scholar with the same student number
- * or the same e-mail; duplicates are skipped, never merged.
+ * or the same e-mail; duplicates are skipped, never merged. A person who already holds ANOTHER
+ * scholarship is refused unless the two may be held together (ScholarshipCombinations, strict).
  */
 class ScholarRoster
 {
@@ -434,6 +435,12 @@ class ScholarRoster
             }
             if ($codeError = self::scholarCodeError($scholarship, $data['scholar_code'])) {
                 $result['skipped'][] = "Row {$line}: {$codeError}";
+
+                continue;
+            }
+            // The same person may not already hold a scholarship that cannot be combined with this one (owner, 2026-12-03).
+            if ($held = ScholarshipCombinations::conflict($scholarship, null, [$email], $data['student_number'])) {
+                $result['skipped'][] = "Row {$line}: ".ScholarshipCombinations::message($data['full_name'], $scholarship, $held);
 
                 continue;
             }

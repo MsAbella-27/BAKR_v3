@@ -50,7 +50,13 @@ class ScholarEmailChange
                 ->orWhereHas('user', fn ($u) => $u->whereRaw('LOWER(email) = ?', [$email])))
             ->exists();
 
-        return $taken ? "Another scholar of {$scholar->scholarship->shortName()} already uses {$email}." : null;
+        if ($taken) {
+            return "Another scholar of {$scholar->scholarship->shortName()} already uses {$email}.";
+        }
+        // The address must not join this scholar to someone holding a scholarship that cannot be combined (owner, 2026-12-03).
+        $held = $scholar->status === 'terminated' ? null : ScholarshipCombinations::conflict($scholar->scholarship, null, [$email], null, $scholar->id);
+
+        return $held ? ScholarshipCombinations::message($scholar->displayName(), $scholar->scholarship, $held) : null;
     }
 
     /**
