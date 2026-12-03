@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 /**
- * About page (2026-11-21): the matching chart counts every outcome, the team names, no graduate stories,
+ * About page (2026-11-21): the matching chart counts every outcome, no team section (removed 2026-12-03), no graduate stories,
  * and the star-rating feedback form (stored as contact_messages topic feedback).
  */
 class AboutPageTest extends TestCase
@@ -29,12 +29,16 @@ class AboutPageTest extends TestCase
         ], $over);
     }
 
-    public function test_the_page_shows_the_team_and_no_placeholders(): void
+    public function test_the_page_shows_the_analytics_board_and_no_team_or_placeholders(): void
     {
         $this->get('/about')->assertOk()
-            ->assertSee('The people behind BAKR')
-            ->assertSee('Karl Angelo T. Gabaes')->assertSee('Rochelle D. Abella')->assertSee('Marielle Joie Javier')
-            ->assertSee('images/img/team/member-3.jpg', false)
+            // Analytics board (owner, 2026-12-03): two rows only; row 2 = scholarships matched most · campus · programs.
+            // No year-level chart and no outcome gauge; the team section is gone.
+            ->assertSee('class="bk-ins-row is-3"', false)
+            ->assertSee('Scholarships students match most')->assertSee('Most common programs')
+            ->assertDontSee('By year level')->assertDontSee('bk-gauge', false)
+            ->assertDontSee('The people behind BAKR')
+            ->assertDontSee('images/img/team/member-3.jpg', false)
             ->assertDontSee('Scholars who made it')
             ->assertDontSee('We will add the details here.')
             ->assertDontSee('Full name')
@@ -92,7 +96,7 @@ class AboutPageTest extends TestCase
             ->assertDontSee('Not approved yet')->assertDontSee('l@x.com');
     }
 
-    public function test_the_matching_chart_counts_every_outcome_of_active_scholarships(): void
+    public function test_scholarships_matched_most_counts_only_active_scholarships(): void
     {
         $base = ['sector' => 'private', 'provider' => 'p', 'overview' => 'x', 'benefits' => [], 'documents' => [], 'rules' => []];
         $active = Scholarship::forceCreate($base + ['slug' => 'a', 'name' => 'Active A', 'is_active' => true]);
@@ -101,18 +105,20 @@ class AboutPageTest extends TestCase
         foreach (range(1, 12) as $i) {
             $user = User::forceCreate(['name' => "S$i", 'email' => "s$i@example.test", 'password' => 'x', 'role' => 'student', 'status' => 'active']);
             $app = ScholarshipApplication::forceCreate(['user_id' => $user->id, 'answers' => [], 'is_current' => true, 'version' => 1]);
-            ScholarshipMatch::forceCreate(['scholarship_application_id' => $app->id, 'scholarship_id' => $active->id, 'status' => $i <= 10 ? 'not_eligible' : 'eligible', 'score' => 0, 'checks' => []]);
+            // 10 of 12 profiles are eligible or nearly eligible for A; all 12 are eligible for the inactive B.
+            $status = $i <= 5 ? 'eligible' : ($i <= 10 ? 'possible' : 'not_eligible');
+            ScholarshipMatch::forceCreate(['scholarship_application_id' => $app->id, 'scholarship_id' => $active->id, 'status' => $status, 'score' => 0, 'checks' => []]);
             ScholarshipMatch::forceCreate(['scholarship_application_id' => $app->id, 'scholarship_id' => $inactive->id, 'status' => 'eligible', 'score' => 0, 'checks' => []]);
         }
 
-        $out = app(PublicAnalyticsService::class)->summary()['charts']['outcomes'];
-        $rows = collect($out['rows'])->keyBy('label');
+        $charts = app(PublicAnalyticsService::class)->summary()['charts'];
+        $rows = collect($charts['top_scholarships']['rows'])->keyBy('label');
 
-        $this->assertSame(12, $out['total']);                       // the inactive scholarship is left out
-        $this->assertSame(10, $rows['Not eligible']['count']);       // "Not eligible" is part of the picture now
-        $this->assertSame(83, $rows['Not eligible']['percent']);
-        $this->assertTrue($rows['Eligible']['hidden']);              // 2 results: under the privacy minimum
-        $this->assertSame('gray', $rows['Not eligible']['tone']);
-        $this->get('/about')->assertOk()->assertSee('Based on 12 results from 12 profiles');
+        $this->assertArrayNotHasKey('outcomes', $charts);            // the outcome chart was removed (2026-12-03)
+        $this->assertArrayNotHasKey('year_levels', $charts);
+        $this->assertSame(['AA'], $rows->keys()->all());           // short code of Active A; the inactive Old B is left out
+        $this->assertSame(10, $rows['AA']['count']);
+        $this->assertSame(83, $rows['AA']['percent']);        // share of ALL 12 profiles
+        $this->get('/about')->assertOk()->assertSee('Scholarships students match most');
     }
 }

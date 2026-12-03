@@ -124,7 +124,7 @@
     </div>
 </section>
 
-{{-- Sign-up call to action: after "What you can gain", so the team and the feedback form sit right above the footer. --}}
+{{-- Sign-up call to action: after "What you can gain", so the feedback form sits right above the footer. --}}
 <section class="bk-cta-strip">
     <div class="container">
         <h2>Ready to find your match?</h2>
@@ -135,7 +135,6 @@
 
 @include('partials.about.community-insights')
 @include('partials.about.scholarship-office')
-@include('partials.about.team')
 @include('partials.about.feedback')
 @endsection
 

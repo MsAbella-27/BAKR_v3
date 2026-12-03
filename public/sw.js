@@ -9,7 +9,7 @@
  * Only BAKR's own static files (css/, js/, images/) are cached, so the app opens fast.
  * Bump VERSION whenever offline.html or this file changes.
  */
-const VERSION = 'bakr-v19';   // 2026-12-03: even card rows everywhere + Deactivate confirmation
+const VERSION = 'bakr-v21';   // 2026-12-03: About office card + photo, feedback panel fits
 // A page that has not started answering after this long counts as unreachable (the request keeps going in the
 // background; nothing is cancelled). Long enough for a slow but working server.
 const PAGE_TIMEOUT_MS = 20000;

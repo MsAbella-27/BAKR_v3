@@ -22,24 +22,10 @@ class PublicAnalyticsService
 {
     public const MIN_GROUP_SIZE = 10;
 
-    /** One colour per meaning (same as the portals' --viz-* tones): match status → tone class suffix. */
-    public const OUTCOME_TONES = ['eligible' => 'good', 'possible' => 'warn', 'needs_info' => 'blue', 'not_eligible' => 'gray'];
-
     /** The About page statistics, read live from the database (groups smaller than MIN_GROUP_SIZE are hidden). */
     public function summary(): array
     {
         return $this->fromDatabase();
-    }
-
-    /** Heights for the column chart (relative to the tallest visible group). */
-    public function scaleRows(array $rows): array
-    {
-        $max = max(array_map(fn ($r) => $r['count'] ?? 0, $rows) ?: [0]);
-        foreach ($rows as &$r) {
-            $r['height'] = $max > 0 && ! $r['hidden'] ? (int) round($r['count'] / $max * 100) : 0;
-        }
-
-        return $rows;
     }
 
     /**
@@ -60,11 +46,26 @@ class PublicAnalyticsService
         return $rows;
     }
 
-    /** Points for the trend chart on a 600x220 canvas (padding 40/20/30/20). */
+    /** A round axis step (1, 2, 5 × 10ⁿ) so four gridlines carry whole, readable numbers. */
+    private function niceStep(float $raw): int
+    {
+        $raw = max($raw, 1);
+        $mag = 10 ** floor(log10($raw));
+        foreach ([1, 2, 2.5, 5, 10] as $m) {
+            if ($m * $mag >= $raw && fmod($m * $mag, 1) == 0) {
+                return (int) ($m * $mag);
+            }
+        }
+
+        return (int) (10 * $mag);
+    }
+
+    /** Points for the trend chart on a 600x220 canvas (padding 40/20/30/20), with a rounded 4-step axis. */
     private function trendGeometry(array $points): array
     {
         $n = count($points);
-        $max = max(1, ...(array_column($points, 'value') ?: [1]));   // never 0 (no accounts yet)
+        $step = $this->niceStep(max(array_column($points, 'value') ?: [0]) / 4);
+        $max = $step * 4;   // never 0 (no accounts yet)
         $coords = [];
         foreach ($points as $i => $p) {
             $x = $n > 1 ? 40 + $i * (540 / ($n - 1)) : 310;
@@ -74,34 +75,39 @@ class PublicAnalyticsService
         $line = implode(' ', array_map(fn ($c, $i) => ($i ? 'L' : 'M').$c['x'].' '.$c['y'], $coords, array_keys($coords)));
         $area = $coords ? $line.' L'.end($coords)['x'].' 190 L'.$coords[0]['x'].' 190 Z' : '';
 
+        $ticks = [];
+        foreach (range(0, 4) as $k) {
+            $ticks[] = ['value' => $step * $k, 'y' => 190 - $k * 40];
+        }
+        $last = $coords ? end($coords)['value'] : 0;
+        $prev = $n > 1 ? $coords[$n - 2]['value'] : 0;
+
         return [
-            'points' => $coords, 'line' => $line, 'area' => $area, 'max' => $max,
-            'first' => $coords[0]['value'] ?? 0, 'last' => $coords ? end($coords)['value'] : 0,
+            'points' => $coords, 'line' => $line, 'area' => $area, 'max' => $max, 'ticks' => $ticks,
+            'first' => $coords[0]['value'] ?? 0, 'last' => $last, 'added' => max(0, $last - $prev),
         ];
     }
 
     /**
-     * Fixed About-page blocks. The office details are still to be supplied (nothing invented).
-     * Team photos (owner, 2026-11-21): drop a square photo at the path and it appears; until then a placeholder shows.
+     * Fixed About-page blocks. Office photo + details from the owner (2026-12-03).
+     * The team section was removed from the About page (owner, 2026-12-03).
      */
     public function placeholders(): array
     {
         return [
             'office' => [
                 'photo' => 'images/img/scholarship-office.jpg',
-                'details' => ['Location' => 'To be added', 'Office hours' => 'To be added', 'Contact person' => 'To be added', 'Email / phone' => 'To be added'],
-            ],
-            'team' => [
-                ['name' => 'Karl Angelo T. Gabaes', 'photo' => 'images/img/team/member-1.jpg'],
-                ['name' => 'Rochelle D. Abella', 'photo' => 'images/img/team/member-2.jpg'],
-                ['name' => 'Marielle Joie Javier', 'photo' => 'images/img/team/member-3.jpg'],
+                'details' => [   // owner, 2026-12-03 (no contact person or number shown)
+                    'Location' => '2nd Floor, Office of the Student Development and Services (OSDS) Building, DNSC Main Campus, New Visayas, Panabo City',
+                    'Office hours' => 'Monday – Friday, 8:00 AM – 5:00 PM (standard government office hours; campus gate hours extend to Saturday)',
+                ],
             ],
         ];
     }
 
     /**
      * Live numbers, read from the database on every page load (no cache, so the page
-     * follows the data). Answers are encrypted, so campus / program / year are counted
+     * follows the data). Answers are encrypted, so campus and program are counted
      * in PHP after decryption; only counts ever leave this method.
      */
     private function fromDatabase(): array
@@ -122,7 +128,7 @@ class PublicAnalyticsService
             ->whereIn('user_id', (clone $students)->select('id'))
             ->get(['id', 'answers']);
 
-        $campus = $program = $year = [];
+        $campus = $program = [];
         foreach ($current as $app) {
             $a = (array) $app->answers;
             if (! empty($a['campus_name'])) {
@@ -131,39 +137,15 @@ class PublicAnalyticsService
             if (! empty($a['program_name'])) {
                 $program[$a['program_name']] = ($program[$a['program_name']] ?? 0) + 1;
             }
-            if (! empty($a['year_level'])) {
-                $year[(string) $a['year_level']] = ($year[(string) $a['year_level']] ?? 0) + 1;
-            }
         }
         arsort($campus);
         arsort($program);
 
-        $yearLabels = ['1' => '1st year', '2' => '2nd year', '3' => '3rd year', '4' => '4th year', '5' => '5th year or higher'];
-        $years = [];
-        foreach ($yearLabels as $k => $label) {
-            $years[$label] = $year[$k] ?? 0;
-        }
-
-        // Matching results (fixed 2026-11-21): every result of a current profile against an ACTIVE scholarship,
-        // all four outcomes. Before, "Not eligible" was left out, so the shares did not describe the results.
+        // Matching results of current profiles against ACTIVE scholarships only. (The "How profiles match
+        // scholarships" outcome chart was removed from the About page, owner 2026-12-03.)
         $matches = ScholarshipMatch::query()
             ->whereIn('scholarship_application_id', $current->pluck('id'))
             ->whereHas('scholarship', fn ($q) => $q->where('is_active', true));
-
-        $matchCounts = (clone $matches)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
-        $outcomes = [];
-        foreach (ScholarshipMatch::STATUS_ORDER as $s) {
-            $outcomes[ScholarshipMatch::STATUS_LABELS[$s]] = (int) ($matchCounts[$s] ?? 0);
-        }
-        $outcomeRows = $this->prepare($outcomes);
-        foreach ($outcomeRows as $i => &$row) {
-            $row['tone'] = self::OUTCOME_TONES[ScholarshipMatch::STATUS_ORDER[$i]];
-        }
-        unset($row);
-
-        // Profiles that can apply somewhere: at least one Eligible or Nearly eligible result.
-        $profilesWithMatch = (clone $matches)->whereIn('status', ['eligible', 'possible'])
-            ->distinct()->count('scholarship_application_id');
 
         // Scholarships students match most: profiles with an Eligible / Nearly eligible result, per scholarship.
         $perScholarship = (clone $matches)->whereIn('status', ['eligible', 'possible'])
@@ -184,10 +166,8 @@ class PublicAnalyticsService
         }
         unset($row);
 
-        $min = self::MIN_GROUP_SIZE;
-
         // Totals (2026-11-21): whole-system counts straight from the tables, so the page follows the data even
-        // while every campus / program / year group is still under the privacy minimum. A total is not a group:
+        // while every campus or program group is still under the privacy minimum. A total is not a group:
         // it names no campus, program or person.
         $scholarshipsListed = Scholarship::where('is_active', true)->count();
         $scholarsMonitored = Scholar::where('status', '!=', 'terminated')->count();
@@ -212,23 +192,10 @@ class PublicAnalyticsService
                     'note' => 'Share of students by campus. Small groups are not shown.',
                     'rows' => $this->donut($this->prepare($campus)),
                 ],
-                'outcomes' => [
-                    'title' => 'How profiles match scholarships',
-                    'note' => 'Every profile is checked against every scholarship. This is the share of all those results by outcome.',
-                    'rows' => $outcomeRows,
-                    'total' => array_sum($outcomes),
-                    'profiles' => $profiles,
-                    'with_match' => $profilesWithMatch >= $min ? $profilesWithMatch : null,
-                ],
                 'top_scholarships' => [
                     'title' => 'Scholarships students match most',
                     'note' => 'Share of profiles that are eligible or nearly eligible for each scholarship.',
                     'rows' => $topRows,
-                ],
-                'year_levels' => [
-                    'title' => 'By year level',
-                    'note' => 'Number of students in each year.',
-                    'rows' => $this->scaleRows($this->prepare($years)),
                 ],
                 'programs' => [
                     'title' => 'Most common programs',
@@ -236,7 +203,7 @@ class PublicAnalyticsService
                     'rows' => $this->prepare(array_slice($program, 0, 5, true)),
                 ],
             ],
-            'min_group' => $min,
+            'min_group' => self::MIN_GROUP_SIZE,
         ];
     }
 

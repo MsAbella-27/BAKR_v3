@@ -7,7 +7,6 @@
         tag('.nx-about-grid > div:last-child', 'nx-reveal', 'right');
         tag('.nx-points', 'nx-reveal-stagger');
         tag('.bk-insights', 'nx-reveal');
-        tag('.bk-team', 'nx-reveal-stagger');
     }
 
     // Feedback form: say the chosen rating in words, count characters, focus the notice after a reload.

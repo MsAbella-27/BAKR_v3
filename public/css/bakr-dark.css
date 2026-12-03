@@ -250,7 +250,13 @@
 :root[data-theme="dark"] :is(.bk-grid) { stroke: #2c3b33; }
 :root[data-theme="dark"] .bk-stack-seg.is-pooled { background: repeating-linear-gradient(45deg, #2a3a31, #2a3a31 6px, #33463b 6px, #33463b 12px); }
 :root[data-theme="dark"] .bk-chart-foot { border-color: var(--border); }
-:root[data-theme="dark"] .bk-team-card { background: var(--surface); border-color: var(--border); }
+/* About analytics board (2026-12-03): hairlines, tracks and a lighter green scale on dark cards */
+:root[data-theme="dark"] .bk-insights { --ins-line: #2a3b32; --ins-track: #1f2e26; --ins-shadow: none; --c0: #5fb48a; --c1: #3f8f68; --c2: #2d6a4f; --c3: #c9a443; --c4: #4a5a51; }
+:root[data-theme="dark"] :is(.bk-fill-top, .bk-fill-bottom) { stop-color: #5fb48a; }
+
+:root[data-theme="dark"] .bk-donut-centre { background: #182a20; }
+:root[data-theme="dark"] .bk-bars li:first-child .bk-rank { color: #0e1813; }
+:root[data-theme="dark"] .bk-tip rect { filter: none; }
 :root[data-theme="dark"] .bk-rate-section { background: var(--page-bg); }
 :root[data-theme="dark"] .bk-msg-form { --bk-star-off: #3d4f45; }
 :root[data-theme="dark"] .bk-field-error { color: #ffb4aa; }
