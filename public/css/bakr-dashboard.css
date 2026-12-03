@@ -565,7 +565,7 @@ body.dash .dash-main,
 .dash .pv-term:first-of-type { margin-top: 0; }
 .dash .pv-term small { font-weight: 500; color: var(--dash-ink-faint); font-size: var(--text-xs); }
 .dash .pv-reqs { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
-.dash .pv-reqs > li { border: 1px solid var(--dash-line); border-radius: 14px; padding: .7rem .85rem; background: #fff; display: grid; gap: .4rem; }
+.dash .pv-reqs > li { border: 1px solid var(--dash-line); border-radius: 14px; padding: .7rem .85rem; background: #fff; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; min-width: 0; }
 .dash .pv-req-main { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 .dash .pv-req-main strong { font-size: var(--text-sm); font-weight: 600; }
 .dash .pv-req-meta { display: flex; flex-wrap: wrap; gap: .35rem .6rem; font-size: var(--text-xs); color: var(--dash-ink-faint); }
@@ -1178,6 +1178,10 @@ body.is-nav-locked { overflow: hidden; }
 .dash .dash-main, .dash .dash-card, .dash .dash-stack, .dash .dash-split > *,
 .dash .ms-main, .dash .ms-side, .dash .ms-layout > *, .dash .ms-two > *, .dash .sc-profile-grid > *,
 .dash .dash-list li > *, .dash .sc-actions li > * { min-width: 0; }
+/* ...except the row's own button, status or count (2026-12-03): with long text beside it, an "Open" / "Preview"
+   button shrank below its label and the label spilled out of the pill. They keep their size; the text wraps. */
+.dash :is(.dash-list li, .sc-actions li, .pv-acc > summary) > :is(.dash-btn, .dash-status, .dash-status-group, .dash-pill, .dash-avatar, .dash-count, form) { flex: none; }
+.dash .pv-reqs, .dash .sc-actions { grid-template-columns: minmax(0, 1fr); }
 .dash .dash-card { max-width: 100%; overflow-wrap: anywhere; }
 .dash .dash-card :is(h2, h3, h4, p, li, dt, dd, small, strong, a, label) { overflow-wrap: anywhere; }
 .dash .dash-card dd, .dash .dash-card dt { min-width: 0; }

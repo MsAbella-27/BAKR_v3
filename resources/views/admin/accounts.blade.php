@@ -65,7 +65,8 @@
 </form>
 
 <div class="dash-table-wrap">
-    <table class="dash-table">
+    {{-- is-many-cols: e-mails + action forms; stacked up to 66rem so it never scrolls sideways (2026-12-03). --}}
+    <table class="dash-table is-many-cols">
         <caption class="visually-hidden">{{ $roles[$role] }}</caption>
         <thead>
             <tr>
