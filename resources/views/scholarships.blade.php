@@ -14,7 +14,7 @@
 @endpush
 
 @section('content')
-<header class="bk-page-hero" style="--page-hero-image: url('{{ asset('images/img/opt/graduates2.jpg') }}')">
+<header class="bk-page-hero" style="--page-hero-image: url('{{ asset('images/img/opt/graduates.jpg') }}')">
     <div class="container">
         <ol class="bk-crumbs" aria-label="Breadcrumb">
             <li><a href="{{ url('/') }}">Home</a></li>

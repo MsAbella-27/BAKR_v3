@@ -11,7 +11,7 @@
 @endpush
 
 @section('content')
-<header class="bk-page-hero" style="--page-hero-image: url('{{ asset('images/img/dnsc_campus.jpg') }}')">
+<header class="bk-page-hero" style="--page-hero-image: url('{{ asset('images/img/opt/aboutUs.jpg') }}')">
     <div class="container">
         <ol class="bk-crumbs" aria-label="Breadcrumb">
             <li><a href="{{ url('/') }}">Home</a></li>
@@ -42,7 +42,7 @@
                                muted loop playsinline
                                preload="none"
                                poster="{{ asset('images/img/dnsc_campus.jpg') }}"
-                               aria-label="Video of the DNSC campus">
+
                             {{-- src is attached by bakr-about.js only when the video is on screen (and not on data saver / slow connections). --}}
                             <source data-src="{{ asset('video/dnsc-about-video.mp4') }}" type="video/mp4">
                             Your browser does not support the video tag.
