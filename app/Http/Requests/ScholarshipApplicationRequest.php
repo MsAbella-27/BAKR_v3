@@ -56,14 +56,14 @@ class ScholarshipApplicationRequest extends FormRequest
             'certify_name.required' => 'Type your full name to certify that your answers are true.',
             // Every tick-box group is required and has "None of these" (2026-11-21); min:1 is used only on those groups.
             'min' => 'Pick at least one option. Choose "None of these" if none applies to you.',
-            'college_gwa_scale.required_if' => 'Choose the scale your GWA is written in.',
-            'college_gwa_scale.required_with' => 'Choose the scale your GWA is written in.',
+            // The college GWA is always on the DNSC 1.0–5.0 scale (2026-12-05).
+            'college_gwa.between' => 'Enter your GWA from 1.0 to 5.0, as it appears on your DNSC grades (for example 1.75).',
         ];
     }
 
     /**
      * Extra checks after the rules: the certification name must match the account name, the program must be
-     * offered at the chosen campus, "awards" must be answered once a real talent is ticked, and the GWA must fit its scale.
+     * offered at the chosen campus, and "awards" must be answered once a real talent is ticked.
      */
     public function withValidator(Validator $validator): void
     {
@@ -85,17 +85,6 @@ class ScholarshipApplicationRequest extends FormRequest
             if (ApplicationSchema::applies('talent', ['talent_categories' => (array) $this->input('talent_categories', [])])
                 && blank($this->input('has_awards'))) {
                 $v->errors()->add('has_awards', 'Please answer this question.');
-            }
-
-            $gwa = $this->input('college_gwa');
-            if (! is_numeric($gwa)) {
-                return;
-            }
-            if ($this->input('college_gwa_scale') === 'dnsc' && ($gwa < 1 || $gwa > 5)) {
-                $v->errors()->add('college_gwa', 'On the 1.0 to 5.0 scale, enter a number from 1.0 to 5.0.');
-            }
-            if ($this->input('college_gwa_scale') !== 'dnsc' && $gwa < 60) {
-                $v->errors()->add('college_gwa', 'As a percentage, enter a number from 60 to 100. Choose the 1.0 to 5.0 scale if that is how you are graded.');
             }
         });
     }

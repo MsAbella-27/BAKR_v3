@@ -461,6 +461,60 @@
   .bakr-gallery-card:hover img { transform: none; }
 }
 
+/* ==========================================================================
+   GALLERY SLIDESHOW (owner, 2026-12-05)
+   bakr-home.js adds .is-slideshow to the track and an .is-slot-0…4 class to each photo. Every few seconds
+   each photo moves one slot to the left; the photo in the middle slot (.is-slot-2) is the big gold one.
+   The slots repeat the old 5-column layout (.85fr 1fr 1.25fr 1fr .85fr), so the look is unchanged.
+   Without JavaScript none of this applies and the gallery stays the static row above.
+   ========================================================================== */
+
+.bakr-gallery-shell { position: relative; }
+
+.bakr-gallery-track.is-slideshow {
+  --gal-side: clamp(150px, 15vw, 200px);
+  --gal-mid: clamp(165px, 17vw, 220px);
+  --gal-big: clamp(190px, 20vw, 260px);
+  display: block; position: relative; height: var(--gal-big);
+}
+
+.bakr-gallery-track.is-slideshow > .bakr-gallery-card {
+  position: absolute; left: var(--x); width: var(--w); height: var(--h);
+  top: calc((var(--gal-big) - var(--h)) / 2);
+  transition: left .7s cubic-bezier(.4, 0, .2, 1), width .7s cubic-bezier(.4, 0, .2, 1),
+              height .7s cubic-bezier(.4, 0, .2, 1), top .7s cubic-bezier(.4, 0, .2, 1),
+              opacity .35s ease, transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.bakr-gallery-track.is-slideshow > .is-slot-0 { --x: 0%;     --w: 16.3%; --h: var(--gal-side); }
+.bakr-gallery-track.is-slideshow > .is-slot-1 { --x: 17.6%;  --w: 19.2%; --h: var(--gal-mid); }
+.bakr-gallery-track.is-slideshow > .is-slot-2 { --x: 38.05%; --w: 23.9%; --h: var(--gal-big); z-index: 2; }
+.bakr-gallery-track.is-slideshow > .is-slot-3 { --x: 63.2%;  --w: 19.2%; --h: var(--gal-mid); }
+.bakr-gallery-track.is-slideshow > .is-slot-4 { --x: 83.7%;  --w: 16.3%; --h: var(--gal-side); }
+
+/* The photo leaving the left end fades out, then comes back in at the right end (no flight across). */
+.bakr-gallery-track.is-slideshow > .is-leaving { opacity: 0; z-index: 0; }
+.bakr-gallery-track.is-slideshow > .is-jump { transition: none !important; }
+
+/* Phones: the big photo in the middle, its neighbours peeking at the edges, swipe to move. */
+@media (max-width: 767.98px) {
+  .bakr-gallery-track.is-slideshow {
+    --gal-big: 220px; --gal-mid: 180px;
+    overflow: visible; padding: 0; touch-action: pan-y;
+  }
+  .bakr-gallery-track.is-slideshow > .is-slot-0 { --x: -141%; --w: 74%; --h: var(--gal-mid); opacity: 0; }
+  .bakr-gallery-track.is-slideshow > .is-slot-1 { --x: -64%;  --w: 74%; --h: var(--gal-mid); }
+  .bakr-gallery-track.is-slideshow > .is-slot-2 { --x: 13%;   --w: 74%; --h: var(--gal-big); }
+  .bakr-gallery-track.is-slideshow > .is-slot-3 { --x: 90%;   --w: 74%; --h: var(--gal-mid); }
+  .bakr-gallery-track.is-slideshow > .is-slot-4 { --x: 167%;  --w: 74%; --h: var(--gal-mid); opacity: 0; }
+  .bakr-gallery-track.is-slideshow > .bakr-gallery-card:not(.is-slot-2)::after,
+  .bakr-gallery-track.is-slideshow > .bakr-gallery-card:not(.is-slot-2) figcaption { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bakr-gallery-track.is-slideshow > .bakr-gallery-card { transition: none !important; }
+}
+
 /* FAQ links inside answers */
 .nx-faq-answer a { color: var(--text-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 

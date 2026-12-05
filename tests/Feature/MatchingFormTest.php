@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Matching\AnswerNormalizer;
+use App\Matching\ApplicationSchema;
 use App\Models\Campus;
 use App\Models\Program;
 use App\Models\Scholarship;
@@ -48,7 +50,7 @@ class MatchingFormTest extends TestCase
             'birth_date' => '2005-04-12', 'home_province' => 'davao_del_norte',
             'citizenship' => 'filipino', 'enrollment_status' => 'currently_enrolled', 'year_level' => '2',
             'campus_id' => '1', 'program_id' => '1', 'previous_degree' => 'no', 'previous_units' => 'no',
-            'within_years' => 'yes', 'college_gwa' => '88', 'college_gwa_scale' => 'percent',
+            'within_years' => 'yes', 'college_gwa' => '1.75',
             'failing_grade' => 'no', 'household_income' => 'up_to_300k',
             'existing_assistance' => ['none'], 'farm_fisher_family' => ['none'], 'willing_student_assistant' => 'yes', 'cebuana_client' => 'no', 'cebuana_microsavings' => 'no',
             // Every tick-box group is required since 2026-11-21 ("None of these" when nothing applies).
@@ -218,8 +220,8 @@ class MatchingFormTest extends TestCase
         $sign = ['certify_name' => 'Juana Dela Cruz'];
 
         $this->actingAs($u)->from('/student/application')
-            ->post('/student/application', array_diff_key($this->answers($sign), array_flip(['special_groups', 'talent_categories', 'leadership_roles', 'college_gwa_scale'])))
-            ->assertSessionHasErrors(['special_groups', 'talent_categories', 'leadership_roles', 'college_gwa_scale']);
+            ->post('/student/application', array_diff_key($this->answers($sign), array_flip(['special_groups', 'talent_categories', 'leadership_roles', 'college_gwa'])))
+            ->assertSessionHasErrors(['special_groups', 'talent_categories', 'leadership_roles', 'college_gwa']);
 
         // A real skill → "Do you have awards in that skill?" must be answered too.
         $this->post('/student/application', $this->answers($sign + ['talent_categories' => ['music']]))->assertSessionHasErrors('has_awards');
@@ -233,11 +235,36 @@ class MatchingFormTest extends TestCase
         $this->assertArrayNotHasKey('has_awards', $answers);
     }
 
+    /** Owner, 2026-12-05: no "GWA scale" question; the college GWA is always DNSC 1.0–5.0 (Student Handbook p. 43). */
+    public function test_the_college_gwa_is_always_on_the_dnsc_scale_and_old_percent_forms_still_read(): void
+    {
+        $u = $this->student();
+        $sign = ['certify_name' => 'Juana Dela Cruz'];
+        $html = $this->actingAs($u)->get('/student/application')->assertOk()->getContent();
+        $this->assertStringNotContainsString('name="college_gwa_scale"', $html);
+        $this->assertStringNotContainsString('GWA scale', $html);
+        $this->assertStringContainsString('1.25 = 95–97', $html);                 // the handbook table in the (i) note
+        $this->assertStringContainsString('max="5"', $html);
+
+        // A percentage is refused with a clear message; a DNSC GWA is saved with the 1.0–5.0 scale.
+        $this->post('/student/application', $this->answers($sign + ['college_gwa' => '88']))
+            ->assertSessionHasErrors(['college_gwa' => 'Enter your GWA from 1.0 to 5.0, as it appears on your DNSC grades (for example 1.75).']);
+        $this->post('/student/application', $this->answers($sign + ['college_gwa' => '1.25', 'college_gwa_scale' => 'percent']))->assertSessionHasNoErrors();
+        $answers = ScholarshipApplication::where('user_id', $u->id)->firstOrFail()->answers;
+        $this->assertSame('dnsc', $answers['college_gwa_scale']);                 // a sent "percent" is ignored
+        $this->assertSame(95.0, AnswerNormalizer::facts($answers)['college_gwa_percent']);
+
+        // An older form saved as a percentage keeps its meaning.
+        $old = ['enrollment_status' => 'currently_enrolled', 'year_level' => '3', 'college_gwa' => 88, 'college_gwa_scale' => 'percent'];
+        $this->assertSame(88.0, (float) AnswerNormalizer::facts($old)['college_gwa_percent']);
+        $this->assertSame('88%', ApplicationSchema::shownAnswer('college_gwa', $old));
+    }
+
     public function test_unfamiliar_questions_have_an_info_note_and_obvious_ones_do_not(): void
     {
         $html = $this->actingAs($this->student())->get('/student/application')->assertOk()->getContent();
 
-        foreach (['farm_fisher_family', 'special_groups', 'previous_units', 'college_gwa_scale', 'dost_exam'] as $key) {
+        foreach (['farm_fisher_family', 'special_groups', 'previous_units', 'college_gwa', 'dost_exam'] as $key) {
             $this->assertStringContainsString('aria-controls="info-'.$key.'"', $html);
             $this->assertStringContainsString('id="info-'.$key.'"', $html);
         }

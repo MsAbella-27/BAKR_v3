@@ -82,7 +82,7 @@
                 </div>
                 <div>
                     <dt>Anyone who writes to us</dt>
-                    <dd>The name, e-mail and message you send through the Contact page or a portal's Help form, and, for feedback on the About page, your star rating and the parts of BAKR you say you used. Feedback is shown publicly (your first name, rating and comment only) only if you ticked "share" and the BAKR team approved it.</dd>
+                    <dd>The name, e-mail and message you send through the Contact page or a portal's Help form, and, for feedback on the About page, your star rating, the parts of BAKR you say you used, your comment and your name if you give one (no e-mail; without a name it is saved as "Anonymous"). Feedback is shown publicly (your first name, rating and comment only) only if you ticked "share" and the BAKR team approved it.</dd>
                 </div>
             </dl>
         </section>

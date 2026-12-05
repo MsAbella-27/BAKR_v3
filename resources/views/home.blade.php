@@ -16,6 +16,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bakr-home.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/bakr-voices.css') }}">
 @endpush
 
 @section('content')
@@ -235,6 +236,9 @@
         </div>
     </div>
 </section>
+
+{{-- What students say (owner, 2026-12-05): the same approved shared feedback as the Contact page. --}}
+@include('partials.student-voices', ['sectionId' => 'student-voices'])
 
 {{-- ============================================================
      FAQS

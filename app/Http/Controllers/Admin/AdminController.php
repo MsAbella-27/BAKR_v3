@@ -493,6 +493,13 @@ class AdminController extends Controller
     public function replyMessage(Request $request, int $message): RedirectResponse
     {
         $m = ContactMessage::findOrFail($message);
+
+        // About-page feedback has no e-mail, so no reply (owner, 2026-12-05): the admin only approves / hides it and
+        // marks it handled. Contact page feedback has the sender's e-mail and keeps its reply.
+        if (blank($m->email)) {
+            return back()->with('notice', 'Feedback has no reply by e-mail. You can show it on the public site or mark it handled.');
+        }
+
         $data = $request->validate(['reply' => ['required', 'string', 'min:10', 'max:4000']], [
             'reply.required' => 'Write your reply first.',
             'reply.min' => 'Write at least a short sentence so the reply makes sense.',

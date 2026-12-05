@@ -6,7 +6,10 @@ use App\Models\ContactMessage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** The About page feedback form: a required 1-5 star rating, what was used, an optional comment. */
+/**
+ * The About page feedback form: a required 1-5 star rating, what was used, an optional comment and an optional
+ * name (no e-mail since 2026-12-05; an empty name becomes "Anonymous001"… in AboutController::feedback).
+ */
 class SiteFeedbackRequest extends FormRequest
 {
     /** Anyone may send feedback (the route is rate-limited to 5 per 10 minutes). */
@@ -21,12 +24,11 @@ class SiteFeedbackRequest extends FormRequest
         return route('about').'#feedback';
     }
 
-    /** Trims the text fields, lower-cases the e-mail and keeps only text values in the aspects list. */
+    /** Trims the text fields (an empty name becomes null) and keeps only text values in the aspects list. */
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'name' => trim((string) $this->input('name')),
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'name' => trim((string) $this->input('name')) ?: null,
             'message' => trim((string) $this->input('message')) ?: null,
             'aspects' => array_values(array_filter((array) $this->input('aspects', []), 'is_string')),
         ]);
@@ -39,8 +41,7 @@ class SiteFeedbackRequest extends FormRequest
             'rating' => ['required', 'integer', 'between:1,5'],
             'aspects' => ['array', 'max:'.count(ContactMessage::ASPECTS)],
             'aspects.*' => ['distinct', Rule::in(array_keys(ContactMessage::ASPECTS))],
-            'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email:rfc', 'max:120'],
+            'name' => ['nullable', 'string', 'max:80'],
             'message' => ['nullable', 'string', 'max:2000'],
             'share_publicly' => ['nullable', 'boolean'],
         ];
@@ -53,7 +54,6 @@ class SiteFeedbackRequest extends FormRequest
             'rating.required' => 'Please choose a star rating from 1 to 5.',
             'rating.*' => 'Please choose a star rating from 1 to 5.',
             'aspects.*' => 'Please choose from the listed parts of BAKR.',
-            'email.email' => 'Please enter a valid email address so we can reply.',
         ];
     }
 }

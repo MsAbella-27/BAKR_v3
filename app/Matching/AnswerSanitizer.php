@@ -52,8 +52,10 @@ final class AnswerSanitizer
                 unset($out[$key]);
             }
         }
-        if (isset($out['college_gwa']) && empty($out['college_gwa_scale'])) {
-            $out['college_gwa_scale'] = 'percent';
+        // The college GWA is always on the DNSC 1.0–5.0 scale (owner, 2026-12-05: the "GWA scale" question is gone).
+        // Stored with it so every reader keeps telling it apart from older forms saved as 'percent'.
+        if (isset($out['college_gwa'])) {
+            $out['college_gwa_scale'] = 'dnsc';
         }
 
         ksort($out);

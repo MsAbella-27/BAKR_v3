@@ -232,10 +232,8 @@
             s.querySelectorAll('.sp-field').forEach((el) => {
                 if (el.classList.contains('sp-hidden') || el.dataset.field === 'college_gwa_scale') return;
                 let value = shownValue(el);
-                if (el.dataset.field === 'college_gwa' && value) {
-                    const scale = form.querySelector('[name="college_gwa_scale"]');
-                    value += scale && scale.value === 'dnsc' ? ' (1.0 to 5.0 scale)' : '%';
-                }
+                // The college GWA is always on the DNSC 1.0–5.0 scale (2026-12-05: no scale question any more).
+                if (el.dataset.field === 'college_gwa' && value) value += ' (1.0 to 5.0 scale)';
                 if (el.dataset.field === 'shs_gwa' && value) value += '%';
                 const row = document.createElement('div');
                 const dt = document.createElement('dt');

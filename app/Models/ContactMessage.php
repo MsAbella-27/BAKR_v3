@@ -60,6 +60,22 @@ class ContactMessage extends Model
         return array_values(array_intersect_key(self::ASPECTS, array_flip((array) $this->aspects)));
     }
 
+    /**
+     * The name for About-page feedback sent without one: "Anonymous001", "Anonymous002", … (owner, 2026-12-05).
+     * The next number after the highest one already used, so names are never reused.
+     */
+    public static function nextAnonymousName(): string
+    {
+        $highest = self::query()
+            ->where('topic', 'feedback')
+            ->where('name', 'like', 'Anonymous%')
+            ->pluck('name')
+            ->map(fn (string $name) => preg_match('/^Anonymous(\d+)$/', $name, $m) ? (int) $m[1] : 0)
+            ->max() ?? 0;
+
+        return 'Anonymous'.str_pad((string) ($highest + 1), 3, '0', STR_PAD_LEFT);
+    }
+
     /** Feedback the sender agreed to share AND staff approved. Nothing else is ever shown publicly. */
     public function scopePublicFeedback(Builder $query): Builder
     {

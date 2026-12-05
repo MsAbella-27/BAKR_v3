@@ -14,7 +14,7 @@ use Throwable;
  */
 class ContactMessageService
 {
-    /** @param array{topic: string, name: string, email: string, message: ?string, rating?: ?int, aspects?: ?array} $data */
+    /** @param array{topic: string, name: string, email: ?string, message: ?string, rating?: ?int, aspects?: ?array} $data  email is null only for About-page feedback */
     public function record(array $data, bool $sharePublicly = false): ContactMessage
     {
         $isFeedback = $data['topic'] === 'feedback';

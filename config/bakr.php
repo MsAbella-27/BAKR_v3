@@ -16,7 +16,7 @@ return [
 
     // Privacy Policy (resources/views/privacy.blade.php, route 'privacy'), written under the Data Privacy Act of 2012
     // (Republic Act No. 10173). Change the date whenever the policy text changes.
-    'privacy_updated' => '2026-11-21',
+    'privacy_updated' => '2026-12-05',
 
     // The administrator account, created by AdminAccountSeeder (there is no admin sign-up).
     // Set ADMIN_EMAIL / ADMIN_PASSWORD in .env (password: at least 12 characters). Never commit them.

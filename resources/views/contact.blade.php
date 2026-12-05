@@ -7,6 +7,7 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/bakr-pages.css') }}">
     <link rel="stylesheet" href="{{ asset('css/bakr-contact.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/bakr-voices.css') }}">
 @endpush
 
 @section('content')
@@ -128,35 +129,7 @@
     </div>
 </section>
 
-@if ($feedback->isNotEmpty())
-{{-- ============================================================
-     STUDENT FEEDBACK — only feedback the student agreed to share AND staff approved
-     ============================================================ --}}
-<section class="bk-voices" id="feedback" aria-labelledby="voicesTitle">
-    <div class="container">
-        <div class="text-center mb-4">
-            <span class="bk-msg-kicker">Student voice</span>
-            <h2 id="voicesTitle">What students say</h2>
-            @if ($average)
-                <p class="bk-voices-avg"><strong>{{ number_format($average, 1) }}</strong> average from {{ $feedback->count() }} shared {{ \Illuminate\Support\Str::plural('review', $feedback->count()) }}</p>
-            @endif
-        </div>
-        <div class="bk-voices-grid">
-            @foreach ($feedback as $f)
-                <article class="bk-voice">
-                    @if ($f->rating)
-                        <div class="bk-voice-stars" role="img" aria-label="{{ $f->rating }} out of 5 stars">
-                            @for ($i = 1; $i <= 5; $i++)<i class="bi {{ $i <= $f->rating ? 'bi-star-fill' : 'bi-star' }}" aria-hidden="true"></i>@endfor
-                        </div>
-                    @endif
-                    @if (filled($f->message))<p>{{ $f->message }}</p>@endif
-                    <footer>{{ \Illuminate\Support\Str::before($f->name, ' ') }}</footer>
-                </article>
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
+@include('partials.student-voices', ['feedback' => $feedback, 'average' => $average, 'sectionId' => 'feedback'])
 
 <section class="bk-cta-strip">
     <div class="container">

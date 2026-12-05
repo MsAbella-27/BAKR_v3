@@ -16,12 +16,13 @@ class ContactMessageReceived extends Mailable
      */
     public function __construct(public ContactMessage $contact) {}
 
-    /** Subject "[BAKR] <topic> from <name>"; pressing Reply answers the sender directly. */
+    /** Subject "[BAKR] <topic> from <name>"; pressing Reply answers the sender directly (when they gave an e-mail). */
     public function envelope(): Envelope
     {
         return new Envelope(
             subject: '[BAKR] '.$this->contact->topicLabel().' from '.$this->contact->name,
-            replyTo: [new Address($this->contact->email, $this->contact->name)],   // "Reply" goes straight to the student
+            // "Reply" goes straight to the student. About-page feedback has no e-mail (2026-12-05): no Reply-To.
+            replyTo: filled($this->contact->email) ? [new Address($this->contact->email, $this->contact->name)] : [],
         );
     }
 

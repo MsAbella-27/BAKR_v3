@@ -31,32 +31,12 @@
             <div class="nx-about-grid">
                 <div class="nx-about-img">
                     <div class="nx-about-frame">
-                        {{-- About video: public/video/dnsc-about-video.mp4. The poster image shows while it loads (or if the file is missing). --}}
-                        @php
-                            // Autoplay only a lightweight file. A heavy one (the current export is ~37 MB) waits for a tap,
-                            // so students on mobile data are not charged for it. Re-encode to < 6 MB and autoplay returns.
-                            $aboutVideo = public_path('video/dnsc-about-video.mp4');
-                            $videoAutoplay = is_file($aboutVideo) && filesize($aboutVideo) < 6 * 1024 * 1024;
-                        @endphp
-                        <video class="nx-about-video" data-autoplay="{{ $videoAutoplay ? 'true' : 'false' }}"
-                               muted loop playsinline
-                               preload="none"
-                               poster="{{ asset('images/img/dnsc_campus.jpg') }}"
-
-                            {{-- src is attached by bakr-about.js only when the video is on screen (and not on data saver / slow connections). --}}
-                            <source data-src="{{ asset('video/dnsc-about-video.mp4') }}" type="video/mp4">
-                            Your browser does not support the video tag.
-                        </video>
+                        {{-- About photo (replaced the campus video, 2026-12-05): public/images/img/front_dnsc.png --}}
+                        <img class="nx-about-photo" src="{{ asset('images/img/front_dnsc.png') }}"
+                             alt="The main building of Davao del Norte State College under a blue sky"
+                             width="1536" height="880" loading="lazy" decoding="async">
                         <span class="nx-about-caption">DNSC &middot; Campus Life</span>
-                        <button type="button" class="nx-video-sound" id="aboutVideoSound" aria-pressed="false" aria-label="Turn video sound on">
-                            <i class="bi bi-volume-mute-fill" aria-hidden="true"></i> <span>Sound off</span>
-                        </button>
                     </div>
-                    <p class="nx-about-credit">
-                        Video credit:
-                        <a href="https://dnsc.edu.ph/video-gallery/" target="_blank" rel="noopener noreferrer">DNSC Video Gallery</a>
-                        &middot; Davao del Norte State College
-                    </p>
                 </div>
 
                 <div class="nx-about-copy">

@@ -24,7 +24,9 @@
         </div>
         <div class="dash-meta">
             <span><i class="bi bi-person" aria-hidden="true"></i>{{ $m->name }}</span>
-            <a href="mailto:{{ $m->email }}"><i class="bi bi-envelope" aria-hidden="true"></i>{{ $m->email }}</a>
+            @if (filled($m->email))
+                <a href="mailto:{{ $m->email }}"><i class="bi bi-envelope" aria-hidden="true"></i>{{ $m->email }}</a>
+            @endif
             <span><i class="bi bi-calendar3" aria-hidden="true"></i>{{ $m->created_at?->format('M j, Y g:i A') }}</span>
             @if ($m->rating)<span><i class="bi bi-star" aria-hidden="true"></i>Rating {{ $m->rating }}/5</span>@endif
             @if ($m->aspectLabels())<span><i class="bi bi-ui-checks" aria-hidden="true"></i>Used: {{ implode(', ', $m->aspectLabels()) }}</span>@endif
@@ -43,7 +45,10 @@
             </div>
         @endif
 
-        {{-- Reply by e-mail: sent from BAKR to the address the sender gave (no mail program needed on this computer). --}}
+        {{-- Reply by e-mail: sent from BAKR to the address the sender gave (no mail program needed on this computer).
+             Not for About-page feedback (owner, 2026-12-05): it has no e-mail and is only approved / hidden and marked
+             handled. Contact page feedback keeps its reply (it has the sender's e-mail). --}}
+        @if (filled($m->email))
         @php $replyOpen = session('reply_for') === $m->id || $errors->has('reply') && old('reply_for') == $m->id; @endphp
         <details class="am-reply pv-gap" @if ($replyOpen) open @endif>
             <summary class="dash-btn is-soft is-sm"><i class="bi bi-reply" aria-hidden="true"></i>{{ $m->reply ? 'Reply again' : 'Reply by e-mail' }}</summary>
@@ -61,6 +66,7 @@
                 <div><button type="submit" class="dash-btn is-sm"><i class="bi bi-send" aria-hidden="true"></i>Send reply</button></div>
             </form>
         </details>
+        @endif
 
         <div class="dash-inline-form pv-gap">
             <form method="POST" action="{{ route('admin.messages.update', $m->id) }}">

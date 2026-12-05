@@ -1,4 +1,5 @@
-{{-- Feedback about BAKR (owner, 2026-11-21): a 1-5 star rating, the parts of BAKR used, an optional comment.
+{{-- Feedback about BAKR (owner, 2026-11-21): a 1-5 star rating, the parts of BAKR used, an optional comment,
+     an optional name and no e-mail (owner, 2026-12-05).
      Saved as a contact_messages row (topic feedback) and e-mailed to the BAKR team (ContactMessageService);
      the admin reads it on Admin › Messages. The summary on the right counts ONLY feedback the sender agreed
      to share AND the BAKR team approved (ContactMessage::publicFeedback). Form styles: bakr-contact.css (.bk-msg-*). --}}
@@ -16,7 +17,7 @@
             @if (session('feedback_sent'))
                 <div class="bk-msg-alert is-ok" role="status" tabindex="-1" id="feedbackSent">
                     <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                    <div><strong>Thank you for your feedback!</strong><span>We read every rating. If you wrote a comment, we may reply to the e-mail you gave us.</span></div>
+                    <div><strong>Thank you for your feedback!</strong><span>We read every rating.</span></div>
                 </div>
             @endif
             @if ($errors->any())
@@ -67,25 +68,19 @@
                     @error('message') <div class="bk-field-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="bk-msg-row">
-                    <div>
-                        <label for="fbName">Your name</label>
-                        <input type="text" id="fbName" name="name" value="{{ old('name', $me?->name) }}" maxlength="80" autocomplete="name" required @error('name') aria-invalid="true" @enderror>
-                        @error('name') <div class="bk-field-error">{{ $message }}</div> @enderror
-                    </div>
-                    <div>
-                        <label for="fbEmail">Your e-mail</label>
-                        <input type="email" id="fbEmail" name="email" value="{{ old('email', $me?->email) }}" maxlength="120" autocomplete="email" required @error('email') aria-invalid="true" @enderror>
-                        @error('email') <div class="bk-field-error">{{ $message }}</div> @enderror
-                    </div>
+                {{-- Name only, and optional (owner, 2026-12-05): no e-mail; left empty it is saved as "Anonymous001", "Anonymous002", … --}}
+                <div>
+                    <label for="fbName">Your name <span class="bk-opt">(optional)</span></label>
+                    <input type="text" id="fbName" name="name" value="{{ old('name', $me?->name) }}" maxlength="80" autocomplete="name" placeholder="Leave empty to send it anonymously" @error('name') aria-invalid="true" @enderror>
+                    @error('name') <div class="bk-field-error">{{ $message }}</div> @enderror
                 </div>
 
                 <div>
                     <label class="bk-check">
                         <input type="checkbox" name="share_publicly" value="1" @checked(old('share_publicly'))>
-                        <span>You may show my rating and comment on this site after the BAKR team approves it. Show only my first name, never my e-mail.</span>
+                        <span>You may show my rating and comment on this site after the BAKR team approves it. Show only my first name.</span>
                     </label>
-                    <p class="bk-msg-hint"><span>We use your name and e-mail only to reply (<a href="{{ route('privacy') }}">Privacy Policy</a>).</span></p>
+                    <p class="bk-msg-hint"><span>No name? We show it as Anonymous (<a href="{{ route('privacy') }}">Privacy Policy</a>).</span></p>
                 </div>
 
                 {{-- Honeypot: hidden from people, bots tend to fill it in. --}}

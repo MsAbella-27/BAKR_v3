@@ -263,6 +263,35 @@ class AdminPortalTest extends TestCase
         $this->actingAs($this->account('stu@example.test', 'student'))->post("/admin/messages/{$m->id}/reply", ['reply' => 'Hello there, friend.'])->assertForbidden();
     }
 
+    public function test_about_feedback_has_no_reply_but_contact_page_feedback_keeps_it(): void
+    {
+        Mail::fake();
+        // About-page feedback (no e-mail since 2026-12-05) vs. Contact page feedback (has the sender's e-mail).
+        $about = ContactMessage::create(['topic' => 'feedback', 'name' => 'Anonymous001', 'email' => null, 'message' => 'Nice', 'rating' => 5, 'share_publicly' => true]);
+        $contact = ContactMessage::create(['topic' => 'feedback', 'name' => 'Ben', 'email' => 'ben@example.test', 'message' => 'Good', 'rating' => 4, 'share_publicly' => true]);
+        $this->actingAs($this->admin());
+
+        $this->get('/admin/messages')->assertOk()
+            ->assertSee('Anonymous001')
+            ->assertDontSee(route('admin.messages.reply', $about->id), false)
+            ->assertSee(route('admin.messages.reply', $contact->id), false)
+            ->assertSee('mailto:ben@example.test', false)
+            ->assertSee('Show on public site')->assertSee('Mark handled');
+
+        // About feedback: the server refuses a reply too.
+        $this->post("/admin/messages/{$about->id}/reply", ['reply' => 'Thank you for the feedback!'])->assertSessionHas('notice');
+        $this->assertNull($about->fresh()->reply);
+        Mail::assertNothingSent();
+
+        // Contact page feedback: the reply is sent and saved as before.
+        $this->post("/admin/messages/{$contact->id}/reply", ['reply' => 'Thank you for the feedback!']);
+        $this->assertSame('Thank you for the feedback!', $contact->fresh()->reply);
+        Mail::assertSent(\App\Mail\ContactMessageReply::class);
+
+        $this->patch("/admin/messages/{$about->id}", ['action' => 'approve']);
+        $this->assertNotNull($about->fresh()->approved_at);
+    }
+
     public function test_a_failed_reply_email_saves_nothing_and_keeps_the_text(): void
     {
         $m = ContactMessage::create(['topic' => 'question', 'name' => 'Ana', 'email' => 'ana@example.test', 'message' => 'How do I apply for TDP?']);

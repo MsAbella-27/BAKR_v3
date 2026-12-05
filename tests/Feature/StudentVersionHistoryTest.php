@@ -40,7 +40,7 @@ class StudentVersionHistoryTest extends TestCase
             'birth_date' => '2005-04-12', 'home_province' => 'davao_del_norte',
             'citizenship' => 'filipino', 'enrollment_status' => 'currently_enrolled', 'year_level' => '2',
             'campus_id' => '1', 'program_id' => '1', 'previous_degree' => 'no', 'previous_units' => 'no',
-            'within_years' => 'yes', 'college_gwa' => '88', 'college_gwa_scale' => 'percent',
+            'within_years' => 'yes', 'college_gwa' => '1.75',
             'failing_grade' => 'no', 'household_income' => 'up_to_300k',
             'existing_assistance' => ['none'], 'farm_fisher_family' => ['none'], 'willing_student_assistant' => 'yes', 'cebuana_client' => 'no', 'cebuana_microsavings' => 'no',
             'special_groups' => ['none'], 'talent_categories' => ['none'], 'leadership_roles' => ['none'],
@@ -56,15 +56,15 @@ class StudentVersionHistoryTest extends TestCase
         $this->post('/student/application', $this->answers())->assertSessionHasNoErrors();
         $this->post('/student/application', $this->answers())->assertSessionHas('status', 'You didn\'t change anything, so your results stay the same.');
         // Same choices in another order, a number written differently: still no change.
-        $this->post('/student/application', $this->answers(['college_gwa' => '88.0']))->assertSessionHasNoErrors();
+        $this->post('/student/application', $this->answers(['college_gwa' => '1.750']))->assertSessionHasNoErrors();
         $this->assertSame(1, ScholarshipApplication::where('user_id', $u->id)->count());
 
-        $this->post('/student/application', $this->answers(['college_gwa' => '91', 'home_province' => 'davao_del_sur']))->assertSessionHasNoErrors();
+        $this->post('/student/application', $this->answers(['college_gwa' => '1.5', 'home_province' => 'davao_del_sur']))->assertSessionHasNoErrors();
         $versions = ScholarshipApplication::where('user_id', $u->id)->orderBy('version')->get();
         $this->assertSame([1, 2], $versions->pluck('version')->all());
         $this->assertSame([false, true], $versions->pluck('is_current')->all());
-        $this->assertSame(91.0, (float) $versions[1]->answers['college_gwa']);
-        $this->assertSame(88.0, (float) $versions[0]->answers['college_gwa']);   // the earlier version is kept as it was
+        $this->assertSame(1.5, (float) $versions[1]->answers['college_gwa']);
+        $this->assertSame(1.75, (float) $versions[0]->answers['college_gwa']);   // the earlier version is kept as it was
     }
 
     public function test_profile_lists_versions_and_an_earlier_one_shows_what_is_different_now(): void
@@ -72,7 +72,7 @@ class StudentVersionHistoryTest extends TestCase
         $u = $this->student();
         $this->actingAs($u);
         $this->post('/student/application', $this->answers());
-        $this->post('/student/application', $this->answers(['college_gwa' => '91', 'home_province' => 'davao_del_sur']));
+        $this->post('/student/application', $this->answers(['college_gwa' => '1.5', 'home_province' => 'davao_del_sur']));
 
         $this->get('/student/profile')->assertOk()
             ->assertSee('Version 2 (current)')
@@ -84,7 +84,7 @@ class StudentVersionHistoryTest extends TestCase
             ->assertSee('Version <em>1</em> of your answers', false)
             ->assertSee('2 answers different from your current version 2')
             ->assertSee('Different now')
-            ->assertSee('Now: 91%')
+            ->assertSee('Now: 1.5 (1.0 to 5.0 scale)')
             ->assertSee(route('student.application.show', ['version' => 1]), false);
 
         // The current version is the profile itself; an unknown version is not found.

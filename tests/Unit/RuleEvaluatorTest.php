@@ -239,7 +239,12 @@ class RuleEvaluatorTest extends TestCase
             $this->assertLessThanOrEqual($prev, $p);
             $prev = $p;
         }
-        $this->assertSame(85.0, ApplicationSchema::dnscToPercent(2.0));
+        // DNSC Student Handbook p. 43 (2026-12-05): each rating = the LOWEST percentage of its band.
+        $handbook = [[1.0, 98], [1.25, 95], [1.5, 92], [1.75, 89], [2.0, 86], [2.25, 83], [2.5, 80], [2.75, 77], [3.0, 75]];
+        foreach ($handbook as [$rating, $percent]) {
+            $this->assertSame((float) $percent, ApplicationSchema::dnscToPercent((float) $rating), "rating $rating");
+        }
+        $this->assertSame(90.8, ApplicationSchema::dnscToPercent(1.6));   // between 1.5 (92) and 1.75 (89)
     }
 
     public function test_dost_course_rules(): void

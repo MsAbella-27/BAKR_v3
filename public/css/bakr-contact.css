@@ -82,16 +82,7 @@
 .bk-msg-mail { display: flex; gap: 10px; align-items: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .2); font-size: var(--text-caption); color: var(--gold-light); text-decoration: none; overflow-wrap: anywhere; }
 .bk-msg-mail:hover { color: #fff; }
 
-/* shared reviews (only shown when some exist) */
-.bk-voices { padding: clamp(44px, 6vw, 72px) 0; background: var(--page-bg-deep); border-top: 1px solid var(--border); }
-.bk-voices h2 { margin: 6px 0 6px; color: var(--text-strong); }
-.bk-voices-avg { margin: 0; color: var(--ink-soft); }
-.bk-voices-avg strong { font-size: var(--text-lg); color: var(--text-strong); }
-.bk-voices-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.bk-voice { margin: 0; padding: 22px; border-radius: 18px; background: #fff; border: 1px solid var(--border); box-shadow: 0 1px 0 #fff inset, 0 14px 28px -20px rgba(20, 58, 43, .4); }
-.bk-voice-stars { display: flex; gap: 3px; margin-bottom: 10px; color: var(--gold); }
-.bk-voice p { margin: 0 0 14px; line-height: 1.65; }
-.bk-voice footer { font-size: var(--text-caption); font-weight: 700; color: var(--text-accent); }
+/* shared reviews ("What students say"): moved to bakr-voices.css (2026-12-05), also used on the homepage */
 
 @media (max-width: 991.98px) {
   .bk-msg-grid { grid-template-columns: 1fr; }

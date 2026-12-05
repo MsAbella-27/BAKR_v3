@@ -25,7 +25,7 @@ class AboutPageTest extends TestCase
     {
         return array_merge([
             'rating' => 4, 'aspects' => ['matching', 'mobile'],
-            'name' => 'Ana Reyes', 'email' => 'ana@example.com', 'message' => 'The matching was clear.',
+            'name' => 'Ana Reyes', 'message' => 'The matching was clear.',
         ], $over);
     }
 
@@ -68,7 +68,7 @@ class AboutPageTest extends TestCase
         $this->post('/about/feedback', $this->payload(['rating' => null]))->assertSessionHasErrors('rating');
         $this->post('/about/feedback', $this->payload(['rating' => 6]))->assertSessionHasErrors('rating');
         $this->post('/about/feedback', $this->payload(['aspects' => ['hacking']]))->assertSessionHasErrors('aspects.0');
-        $this->post('/about/feedback', $this->payload(['email' => 'nope']))->assertSessionHasErrors('email')
+        $this->post('/about/feedback', $this->payload(['name' => str_repeat('a', 81)]))->assertSessionHasErrors('name')
             ->assertRedirect(route('about').'#feedback');
         $this->assertDatabaseCount('contact_messages', 0);
 
@@ -76,6 +76,37 @@ class AboutPageTest extends TestCase
         $m = ContactMessage::sole();
         $this->assertSame('', $m->message);
         $this->assertNull($m->aspects);
+    }
+
+    public function test_feedback_asks_no_email_and_the_name_is_optional(): void
+    {
+        $this->get('/about')->assertOk()
+            ->assertSee('id="fbName"', false)
+            ->assertDontSee('id="fbEmail"', false)
+            ->assertDontSee('name="email"', false);
+
+        Mail::fake();
+        // A given name is kept; no e-mail is stored even if one is sent anyway.
+        $this->post('/about/feedback', $this->payload(['email' => 'ana@example.com']))->assertSessionHas('feedback_sent');
+        $named = ContactMessage::sole();
+        $this->assertSame('Ana Reyes', $named->name);
+        $this->assertNull($named->email);
+        Mail::assertSent(ContactMessageReceived::class, fn ($mail) => $mail->envelope()->replyTo === []);
+        $this->assertNotNull($named->emailed_at);   // the notice to the BAKR team still goes out without a Reply-To
+    }
+
+    public function test_feedback_without_a_name_is_numbered_anonymous(): void
+    {
+        Mail::fake();
+        $this->post('/about/feedback', $this->payload(['name' => '']))->assertSessionHas('feedback_sent');
+        $this->post('/about/feedback', $this->payload(['name' => '   ']))->assertSessionHas('feedback_sent');
+        $this->post('/about/feedback', $this->payload(['name' => 'Ben']))->assertSessionHas('feedback_sent');
+        $this->post('/about/feedback', $this->payload(['name' => null]))->assertSessionHas('feedback_sent');
+
+        $this->assertSame(
+            ['Anonymous001', 'Anonymous002', 'Ben', 'Anonymous003'],
+            ContactMessage::orderBy('id')->pluck('name')->all(),
+        );
     }
 
     public function test_honeypot_stores_nothing(): void

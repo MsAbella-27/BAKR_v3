@@ -51,7 +51,12 @@ class AboutController extends Controller
             return $back->with('feedback_sent', true);
         }
 
-        $messages->record(['topic' => 'feedback'] + $request->validated(), $request->boolean('share_publicly'));
+        // No e-mail is asked (owner, 2026-12-05); no name given = "Anonymous001", "Anonymous002", …
+        $data = $request->validated();
+        $data['name'] = $data['name'] ?? ContactMessage::nextAnonymousName();
+        $data['email'] = null;
+
+        $messages->record(['topic' => 'feedback'] + $data, $request->boolean('share_publicly'));
 
         return $back->with('feedback_sent', true);
     }

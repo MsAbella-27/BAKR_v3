@@ -136,8 +136,16 @@ final class ApplicationSchema
         'none' => 'None of these',
     ];
 
-    /** Grade points (DNSC 1.0–5.0 scale) mapped to the lower end of the usual percentage band. */
-    private const DNSC_SCALE = [[1.0, 98], [1.25, 94], [1.5, 91], [1.75, 88], [2.0, 85], [2.25, 82], [2.5, 79], [2.75, 76], [3.0, 75], [5.0, 60]];
+    /**
+     * DNSC grade points (1.0–5.0) mapped to the LOWEST percentage of their official band, so a GWA is never
+     * counted higher than it is. Source: DNSC Student Handbook, grading system table (page 43),
+     * docs/sources/dnsc/grading-system/NOTES.md (owner, 2026-12-05). 5.0 = "74 and below": no lower end is
+     * published, so it keeps 60 (the lowest percentage the form ever accepted).
+     */
+    private const DNSC_SCALE = [[1.0, 98], [1.25, 95], [1.5, 92], [1.75, 89], [2.0, 86], [2.25, 83], [2.5, 80], [2.75, 77], [3.0, 75], [5.0, 60]];
+
+    /** The same table as text, for the (i) note of the college GWA question. */
+    public const DNSC_GRADING_NOTE = 'DNSC grading system (Student Handbook): 1.0 = 98–100 · 1.25 = 95–97 · 1.5 = 92–94 · 1.75 = 89–91 · 2.0 = 86–88 · 2.25 = 83–85 · 2.5 = 80–82 · 2.75 = 77–79 · 3.0 = 75–76 · 5.0 = 74 and below.';
 
     /**
      * The matching form: every part (I, II, …) with its questions, options, validation and "when" conditions.
@@ -167,15 +175,16 @@ final class ApplicationSchema
                     'info' => 'The track you took in Grade 11 and 12, such as STEM or ABM. DOST-SEI takes STEM graduates, and non-STEM graduates who are in the top 5% of their class. If you passed the ALS exam instead, choose ALS.'],
                 'shs_country' => ['type' => 'radio', 'label' => 'Did you finish (or will you finish) senior high school in the Philippines?', 'options' => ['ph' => 'Yes, in the Philippines', 'abroad' => 'No, outside the Philippines'], 'when' => 'first_year', 'required_if' => ['year_level' => '1'], 'help' => 'The CHED Merit Scholarship (CMSP) is only for graduates of a Philippine senior high school.'],
             ]],
-            'academic' => ['part' => 'III', 'title' => 'Academic Standing and Conduct', 'icon' => 'bi-journal-text', 'intro' => 'Only what applies to your year level is asked. If your grades are on the 1.0–5.0 scale, choose that scale and BAKR will estimate the percentage.', 'fields' => [
+            'academic' => ['part' => 'III', 'title' => 'Academic Standing and Conduct', 'icon' => 'bi-journal-text', 'intro' => 'Only what applies to your year level is asked. Type your college GWA as it appears on your DNSC grades (1.0 to 5.0); BAKR converts it to a percentage for you.', 'fields' => [
                 'shs_gwa' => ['type' => 'number', 'label' => 'Grade 12 average (percent)', 'min' => 60, 'max' => 100, 'step' => '0.01', 'placeholder' => 'e.g., 92.5', 'suffix' => '%', 'when' => 'first_year', 'required_if' => ['year_level' => '1'], 'help' => 'First-year scholarships (CMSP, GrabScholar, BPMSP, BFAR) look at your Grade 12 grade.',
                     'info' => 'Your general average for Grade 12, as written on your report card (Form 138). Type it as a percentage, for example 92.5.'],
                 'top_five' => ['type' => 'radio', 'label' => 'Were you in the Top 5 of your Grade 12 graduating class?', 'options' => ['yes' => 'Yes', 'no' => 'No', 'unsure' => 'Not sure'], 'when' => 'incoming', 'required_if' => ['enrollment_status' => 'incoming_first_year'],
                     'info' => 'Yes only if your school ranked you among the five highest students of your whole Grade 12 graduating class. It is one of the ways to qualify for BPMSP. Not sure? Ask your adviser, or choose "Not sure".'],
-                'college_gwa' => ['type' => 'number', 'label' => 'Latest college GWA', 'min' => 1, 'max' => 100, 'step' => '0.01', 'when' => 'upper', 'required_if' => ['year_level' => ['2', '3', '4', '5']], 'help' => 'Your DNSC GWA as it appears on your grades, e.g. 1.75 or 88.',
-                    'info' => 'GWA (General Weighted Average) is the average of your final grades, where subjects with more units count more. Use the one for your latest semester, as shown on your grades from the Registrar.'],
-                'college_gwa_scale' => ['type' => 'select', 'label' => 'GWA scale', 'options' => ['percent' => 'Percent (60–100, higher is better)', 'dnsc' => 'DNSC 1.0 – 5.0 scale (1.0 is the highest, 5.0 is failing)'], 'when' => 'upper', 'required_if' => ['year_level' => ['2', '3', '4', '5']], 'help' => 'DNSC grades use 1.0 as the highest mark. Choose the scale your GWA is written in.',
-                    'info' => 'On the DNSC scale 1.0 is the highest grade, 3.0 is the lowest passing grade and 5.0 is failing. Choose Percent only if your GWA is written as a percentage, like 88.'],
+                // Always the DNSC 1.0–5.0 scale (owner, 2026-12-05): only current DNSC students (2nd year and up) are
+                // asked, so the old "GWA scale" question is gone. AnswerSanitizer stores college_gwa_scale = 'dnsc';
+                // older forms saved as 'percent' keep their scale and are still read correctly.
+                'college_gwa' => ['type' => 'number', 'label' => 'Latest college GWA', 'min' => 1, 'max' => 5, 'step' => '0.01', 'placeholder' => 'e.g., 1.75', 'when' => 'upper', 'required_if' => ['year_level' => ['2', '3', '4', '5']], 'help' => 'Your DNSC GWA as it appears on your grades, from 1.0 (highest) to 5.0.',
+                    'info' => 'GWA (General Weighted Average) is the average of your final grades, where subjects with more units count more. Use the one for your latest semester, as shown on your grades from the Registrar. '.self::DNSC_GRADING_NOTE],
                 'failing_grade' => ['type' => 'radio', 'label' => 'Do you have a failing mark in any subject in your last semester or school?', 'options' => $yn, 'required' => true,
                     'info' => 'A failing mark is a final grade of 5.0 (below 75% on a percentage scale) in any subject. Cebuana and LANDBANK require no failing marks, and LANDBANK also counts conditional grades.'],
                 'disciplinary' => ['type' => 'radio', 'label' => 'Did you receive a disciplinary sanction in senior high school?', 'options' => $yn, 'when' => 'first_year', 'required_if' => ['year_level' => '1'],
@@ -292,9 +301,8 @@ final class ApplicationSchema
             }
             $rules[$key] = array_values(array_unique($r));
         }
-        // Required with the GWA (2026-11-21: every question is answered); "has awards" is checked in the request
-        // (it applies only after a real skill is ticked, which a required_if rule cannot express for a tick-box group).
-        $rules['college_gwa_scale'] = ['required_with:college_gwa', 'required_if:year_level,2,3,4,5', 'nullable', 'in:percent,dnsc'];
+        // "Has awards" is checked in the request (it applies only after a real skill is ticked, which a required_if
+        // rule cannot express for a tick-box group). No GWA scale question since 2026-12-05 (always 1.0–5.0).
 
         return $rules;
     }
